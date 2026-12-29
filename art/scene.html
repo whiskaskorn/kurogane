@@ -1,6 +1,6 @@
 <!doctype html><meta charset=utf-8><canvas id=c></canvas>
 <script id=fs type=x>#version 300 es
-precision highp float; uniform vec2 R; uniform sampler2D N; out vec4 o;
+precision highp float; uniform vec2 R; uniform sampler2D N; uniform vec4 cam; uniform vec2 look; out vec4 o; // cam: x, z, высота над землёй, угол; look: поворот, наклон
 #define F gl_FragCoord
 float h1(float n){return fract(sin(n*91.3458)*47453.5453);}
 float n2(vec2 p){return texture(N,p/256.).r;}
@@ -70,7 +70,7 @@ vec2 map(vec3 p){float t=(p.y-terr(p.xz,5))*mix(.55,.3,smoothstep(70.,150.,p.z))
 vec3 nor(vec3 p,float e){vec2 k=vec2(1,-1);return normalize(k.xyy*map(p+k.xyy*e).x+k.yyx*map(p+k.yyx*e).x+k.yxy*map(p+k.yxy*e).x+k.xxx*map(p+k.xxx*e).x);}
 float sha(vec3 p,vec3 l,float k){float r=1.,t=.12;for(int i=0;i<46;i++){float h=map(p+l*t).x;r=min(r,k*h/t);t+=clamp(h,.05,4.);if(r<.01||t>90.)break;}return clamp(r,0.,1.);}
 float cloud(vec2 q){vec2 w=vec2(fbm(q*1.1+2.,4),fbm(q*1.1+9.,4)); return fbm(q*1.5+w*1.9,7);}
-void main(){vec2 uv=(F.xy*2.-R)/R.y; float pit=.155,c=cos(pit),s=sin(pit); vec3 ro=vec3(0.,terr(vec2(0.,0.),4)+1.75,0.); vec3 rd=normalize(vec3(uv*.60,1.)); rd=vec3(rd.x,c*rd.y+s*rd.z,-s*rd.y+c*rd.z);
+void main(){vec2 uv=(F.xy*2.-R)/R.y; float pit=look.y,c=cos(pit),s=sin(pit); vec3 ro=vec3(cam.x,terr(cam.xy,4)+cam.z,cam.y); vec3 rd=normalize(vec3(uv*cam.w,1.)); rd=vec3(rd.x,c*rd.y+s*rd.z,-s*rd.y+c*rd.z); float cy=cos(look.x),sy=sin(look.x); rd.xz=vec2(cy*rd.x+sy*rd.z,-sy*rd.x+cy*rd.z);
   vec3 L=normalize(vec3(-.78,.46,-.30)); float t=.5,m=0.;vec2 h;
   for(int i=0;i<420;i++){h=map(ro+rd*t);if(h.x<.0009*t){m=h.y;break;}t+=h.x;if(t>420.)break;}
   float lum=0.,ang=.5,mat=0.;
@@ -85,9 +85,9 @@ void main(){vec2 uv=(F.xy*2.-R)/R.y; float pit=.155,c=cos(pit),s=sin(pit); vec3 
   o=vec4(clamp(lum,0.,1.),mat,fract(ang/3.14159265+1.),1.);}
 </script><script>
 const cv=document.getElementById('c'),gl=cv.getContext('webgl2',{preserveDrawingBuffer:true});
-async function render(w,h){const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(x);return x};const P=gl.createProgram();gl.attachShader(P,sh(gl.VERTEX_SHADER,'#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0,1);}'));gl.attachShader(P,sh(gl.FRAGMENT_SHADER,document.getElementById('fs').textContent));gl.linkProgram(P);gl.useProgram(P);
+async function render(w,h,cam=[0,0,1.75,.6],look=[0,.155]){const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(x);return x};const P=gl.createProgram();gl.attachShader(P,sh(gl.VERTEX_SHADER,'#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0,1);}'));gl.attachShader(P,sh(gl.FRAGMENT_SHADER,document.getElementById('fs').textContent));gl.linkProgram(P);gl.useProgram(P);
 cv.width=w;cv.height=h;gl.viewport(0,0,w,h);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const l=gl.getAttribLocation(P,'a');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
 gl.getExtension('OES_texture_float_linear');let sd=11;const D=new Float32Array(65536);for(let i=0;i<65536;i++)D[i]=(sd=(sd*16807)%2147483647)/2147483647;gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.R32F,256,256,0,gl.RED,gl.FLOAT,D);for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR);
-gl.uniform2f(gl.getUniformLocation(P,'R'),w,h);gl.enable(gl.SCISSOR_TEST);for(let y=0;y<h;y+=90)for(let x=0;x<w;x+=90){gl.scissor(x,y,90,90);gl.drawArrays(gl.TRIANGLES,0,3);gl.finish();if(!x)await new Promise(r=>setTimeout(r))}
+gl.uniform2f(gl.getUniformLocation(P,'R'),w,h);gl.uniform4f(gl.getUniformLocation(P,'cam'),...cam);gl.uniform2f(gl.getUniformLocation(P,'look'),...look);gl.enable(gl.SCISSOR_TEST);for(let y=0;y<h;y+=90)for(let x=0;x<w;x+=90){gl.scissor(x,y,90,90);gl.drawArrays(gl.TRIANGLES,0,3);gl.finish();if(!x)await new Promise(r=>setTimeout(r))}
 const e=gl.getError();if(e)throw 'gl '+e;return cv.toDataURL()}
 </script>
