@@ -21,5 +21,4 @@ export const voice = {
   // выбранная → любая на языке интерфейса → оригинал
   best: a => a.dubs.includes(voice.get()) ? voice.get() : a.dubs.find(d => dubById(d).lang === lang) ?? 'orig',
 };
-export const sky = { get: () => read('sky', 'auto'), set: v => write('sky', v), now: () => { const s = sky.get(); if (s !== 'auto') return s; const h = new Date().getHours(); return h >= 7 && h < 17 ? 'day' : h >= 17 && h < 21 ? 'dusk' : 'night' } };
 export const myComments = { get: id => read('c.' + id, []), set: (id, v) => write('c.' + id, v) };

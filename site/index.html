@@ -1,44 +1,46 @@
 <!doctype html>
-<html lang="ru">
+<html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Заграва</title>
-<link rel="preload" href="fonts/alegreya-sans-cyrillic-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#09090a">
+<title>Tsurugi</title>
+<meta name="claude:search" content="Home screen of an anime streaming site prototype: featured titles, dub picker, continue watching, weekly schedule of new episodes and search, in Ukrainian, Russian and English. Dark gothic look with posters half in colour, half turned into ink engraving.">
 <link rel="stylesheet" href="css/style.css">
+<script type="module" src="js/home.js"></script>
 </head>
 <body>
-<header class="hero">
-  <picture>
-    <source media="(max-width:960px)" srcset="img/hero-m.webp">
-    <img src="img/hero-1600.webp" srcset="img/hero-1600.webp 1600w, img/hero-2560.webp 2560w" sizes="max(100vw,178vh)" alt="Гравюра: путник в плаще с мечом идёт к готическому замку под грозовым небом">
-  </picture>
-  <nav aria-label="Главное меню">
-    <a href="#">Каталог</a><a href="#">Расписание</a><a href="#">Мой список</a>
-    <span class="langs"><a href="#">укр</a><a href="#" aria-current="true">рус</a><a href="#">eng</a></span>
-    <a href="#">Войти</a>
-  </nav>
-  <div class="foot">
-    <h1 aria-label="Заграва">
-      <svg viewBox="-8 -34 497 142" aria-hidden="true">
-        <defs><filter id="cut" x="-3%" y="-5%" width="106%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".09 .22" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="1"/></filter>
-        <path id="A" fill-rule="evenodd" d="M27-13L38 3L63 92L71 100H41L47 93L41 71H15L9 93L15 100H-7L1 92L25 7ZM18 60H38L27 21Z"/></defs>
-        <g filter="url(#cut)">
-          <path d="M4 25L1 8L9 0L13 4H38L50 16V38L40 49L52 60V84L36 100H12L-4 84L2 70L16 87H30L37 80V65L30 56H15L19 44H29L35 37V23L30 17H14Z"/>
-          <use href="#A" x="66"/>
-          <path d="M142 4L134-4H190L197 3L190 27L181 17H160V89L168 100H150L142 108Z"/>
-          <path fill-rule="evenodd" d="M209 4L201-4H243L258 13V43L244 59H227V89L235 100H217L209 108ZM227 14V46H236L241 40V20L236 14Z"/>
-          <g transform="translate(271 0) translate(0 100) scale(1.06 1.2) translate(0 -100)"><use href="#A"/></g>
-          <path fill-rule="evenodd" d="M356 4L348-4H391L403 9V34L394 46L407 58V83L390 100H348L356 92ZM374 13V41H381L387 35V18L382 13ZM374 54V87H383L390 79V61L383 54Z"/>
-          <use href="#A" x="418"/>
-        </g>
-      </svg>
-    </h1>
-    <div class="find">
-      <form role="search"><label for="q">Найти аниме</label><input id="q" type="search" autocomplete="off" placeholder="Берсерк, Фрирен, Клеймор"></form>
-      <a class="resume" href="#"><b>Берсерк, серия 12</b><span>Продолжить с 14:32, озвучка «Вежа»</span><i style="--p:62%"></i></a>
-    </div>
-  </div>
+<svg hidden><symbol id="ken" viewBox="0 0 1000 1000"><path transform="translate(0 880) scale(1 -1)" d="M624 372Q598 368 586 349Q574 330 570 304Q566 278 563 250Q560 222 552 199Q536 189 522 190Q507 192 491 197Q475 201 457 204Q439 207 415 199Q448 180 475 147Q502 114 518 74Q535 35 535 -6Q530 -12 520 -13Q509 -14 504 -20Q475 -9 459 15Q443 39 434 70Q425 101 416 132Q406 163 391 188Q388 161 378 142Q368 122 358 102Q349 83 346 56Q339 61 332 56Q326 51 324 44Q322 36 327 33Q314 14 291 -8Q268 -30 247 -48Q244 -47 245 -44Q246 -42 243 -41Q242 -40 245 -39Q249 -37 253 -34Q257 -31 254 -24Q246 -28 238 -32Q229 -36 226 -45Q224 -39 218 -38Q211 -38 204 -38Q196 -38 190 -38Q183 -37 182 -31Q237 10 273 61Q309 112 326 185Q323 186 318 185Q312 184 305 182Q299 181 292 180Q286 178 281 178Q278 147 257 147Q245 163 230 176Q216 188 199 199Q211 207 212 226Q213 245 212 266Q212 276 212 286Q211 297 212 306Q199 320 185 334Q171 347 154 358Q156 365 158 370Q160 376 161 383Q184 379 197 383Q210 387 223 400Q236 398 250 400Q264 402 280 405Q294 408 309 410Q324 412 339 411Q337 434 324 446Q310 458 292 465Q274 472 257 480Q239 472 226 454Q214 435 202 419Q189 403 171 400Q155 386 136 364Q118 343 97 327Q76 311 52 308Q28 304 1 325Q22 340 46 359Q69 378 82 393Q84 398 88 395Q93 392 93 390Q94 397 100 400Q107 404 114 408Q122 412 125 422Q122 424 112 415Q108 412 104 408Q100 405 96 407Q166 483 230 563Q295 643 346 737Q341 749 330 756Q320 762 310 769Q300 776 295 789Q302 793 302 800Q322 796 348 792Q375 788 391 789Q454 741 513 689Q572 637 617 570Q619 566 614 561Q609 557 613 553Q573 548 542 566Q512 583 488 611Q463 639 442 668Q437 675 432 682Q426 689 421 696Q411 695 406 688Q402 681 394 678Q373 630 340 594Q308 559 281 518Q293 521 308 522Q322 522 338 522Q359 522 380 523Q402 524 421 529Q430 531 438 538Q447 545 456 546Q466 547 487 540Q508 532 525 518Q542 505 541 487Q524 479 503 478Q482 477 460 477Q440 477 420 476Q399 476 380 470Q387 457 398 448Q410 440 411 421Q418 422 424 422Q431 423 438 423Q458 424 476 427Q495 430 507 442Q530 444 554 438Q577 432 579 421Q591 426 604 420Q617 415 624 402Q630 389 624 372ZM929 710Q903 590 904 468Q904 346 910 227Q911 194 912 160Q914 127 915 94Q917 51 908 4Q900 -44 867 -76Q856 -75 845 -72Q834 -68 823 -63Q811 -58 798 -54Q786 -51 774 -52Q758 -42 739 -32Q720 -22 702 -6Q688 7 676 20Q665 34 651 35Q651 52 644 58Q637 63 627 74Q663 63 708 54Q754 45 809 53Q830 76 832 104Q834 132 831 167Q831 178 830 190Q829 201 829 213Q829 240 828 266Q828 293 828 320Q828 394 826 468Q825 542 819 619Q815 674 805 714Q795 755 768 789Q787 791 806 784Q824 778 841 769Q845 767 849 766Q853 764 857 762Q879 752 898 740Q916 727 929 710ZM723 324Q717 306 716 287Q716 268 717 249Q717 239 717 228Q717 218 716 209Q682 208 662 232Q643 255 630 282Q641 293 646 315Q652 337 652 364Q653 392 650 418Q646 444 637 463Q609 483 593 522Q621 523 655 518Q689 514 713 494Q719 473 721 442Q723 412 722 383Q720 354 716 334Q715 330 719 328Q723 327 723 324ZM493 386Q485 385 478 384Q472 384 466 384Q452 383 440 382Q429 380 415 372Q420 353 417 332Q414 311 410 289Q407 276 404 264Q402 251 401 237Q407 237 413 238Q419 238 424 239Q437 240 450 240Q463 241 480 240Q484 279 488 314Q492 350 493 386ZM346 365Q324 364 304 360Q285 356 271 345Q276 332 276 314Q277 296 278 278Q278 263 278 250Q279 238 281 230Q298 229 314 230Q329 231 336 233Q344 263 342 296Q341 330 346 365Z"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 21V11L12 2l9 9v10h-6v-5q0-3-3-4q-3 1-3 4v5Z"/></symbol>
+<symbol id="i-catalog" viewBox="0 0 24 24"><path d="M4 21V9q0-5 3.500-6.500Q11 4 11 9v12ZM13 21V9q0-5 3.500-6.500Q20 4 20 9v12Z"/></symbol>
+<symbol id="i-schedule" viewBox="0 0 24 24"><path d="M12 2v3M12 19v3M2 12h3M19 12h3M12 7v5l4 3"/><circle cx="12" cy="12" r="9.500"/></symbol>
+<symbol id="i-mylist" viewBox="0 0 24 24"><path d="M5 2h14v20l-7-6-7 6Z"/></symbol>
+<symbol id="i-profile" viewBox="0 0 24 24"><path d="M5 12q0-9 7-10q7 1 7 10v5l-5 5h-4l-5-5ZM5 11h14M12 11v7M8.500 14.500v3M15.500 14.500v3"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15.500 15.500 6 6"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M6 2.500 21 12 6 21.500Z" fill="currentColor"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m3 13 6 7L21 4"/></symbol>
+<symbol id="i-voice" viewBox="0 0 24 24"><path d="M3 9v6M7.500 5v14M12 8v8M16.500 3v18M21 9v6"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="m4 8 8 8 8-8"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="m4 4 16 16M20 4 4 20"/></symbol></svg>
+
+<header class="top">
+  <a class="logo" href="./" aria-label="Tsurugi"><svg><use href="#ken"/></svg><span>Tsurugi</span></a>
+  <button class="searchbtn" id="openSearch"><svg><use href="#i-search"/></svg><span data-t="search"></span></button>
+  <div class="langs" id="langs"></div>
 </header>
+<nav class="tabs" id="tabs"></nav>
+
+<main>
+  <section class="feat" id="feat" aria-roledescription="carousel"></section>
+  <section class="band" id="contBox"><h2 data-t="continue"></h2><div class="row cont" id="cont"></div></section>
+  <section class="band" id="new"><div class="h"><h2 data-t="newEps"></h2><div class="days" id="days" role="tablist"></div></div><div class="grid" id="eps"></div></section>
+  <section class="band"><h2 data-t="moodsH"></h2><div class="moods" id="moods"></div></section>
+</main>
+<footer><picture><source media="(max-width:800px)" srcset="img/hero-m.webp"><img src="img/hero-1600.webp" alt="" loading="lazy"></picture><div><svg><use href="#ken"/></svg><p data-t="foot"></p></div></footer>
+
+<dialog id="sheet"></dialog>
+<dialog id="searchBox"><form method="dialog"><svg><use href="#i-search"/></svg><input id="q" type="search" autocomplete="off" data-tp="search" data-ta="search"><button data-ta="close"><svg><use href="#i-close"/></svg></button></form><div id="found"></div></dialog>
+<div class="toast" id="toast" role="status"></div>
 </body>
 </html>

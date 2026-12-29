@@ -1,6 +1,10 @@
 // Интерфейсные строки. Порядок в массиве: uk, ru, en.
 const S = {
-  brand: ['Заграва', 'Заграва', 'Zahrava'],
+  home: ['Головна', 'Главная', 'Home'], mylist: ['Список', 'Список', 'List'], today: ['сьогодні', 'сегодня', 'today'],
+  more: ['Уся сторінка', 'Подробнее', 'Details'], close: ['Закрити', 'Закрыть', 'Close'], nextSlide: ['Далі', 'Дальше', 'Next'],
+  remains: ['лишилось', 'осталось', 'left'], min: ['хв', 'мин', 'min'], soon: ['Ця сторінка ще в роботі', 'Эта страница ещё в работе', 'This page is still being built'],
+  removeList: ['Прибрати зі списку', 'Убрать из списка', 'Remove from list'], popular: ['Часто шукають', 'Часто ищут', 'Popular searches'],
+  noEps: ['Цього дня серій немає', 'В этот день серий нет', 'No episodes this day'],
   catalog: ['Каталог', 'Каталог', 'Catalogue'],
   schedule: ['Розклад', 'Расписание', 'Schedule'],
   profile: ['Профіль', 'Профиль', 'Profile'],
@@ -50,7 +54,7 @@ const S = {
   emptyList: ['Тут поки порожньо. Додайте щось із каталогу.', 'Здесь пока пусто. Добавьте что-нибудь из каталога.', 'Nothing here yet. Add something from the catalogue.'],
   settings: ['Налаштування', 'Настройки', 'Settings'],
   notFound: ['Такого аніме в каталозі немає', 'Такого аниме в каталоге нет', 'That anime isn’t in the catalogue'], toCatalog: ['До каталогу', 'В каталог', 'Go to the catalogue'],
-  foot: ['Навчальний проєкт. Обкладинки намальовано для сайту, озвучки й коментарі вигадані.', 'Учебный проект. Обложки нарисованы для сайта, озвучки и комментарии вымышлены.', 'A learning project. The covers were made for this site; the dubs and comments are invented.'],
+  foot: ['Навчальний проєкт. Дані й постери: AniList. Озвучки й коментарі вигадані.', 'Учебный проект. Данные и постеры: AniList. Озвучки и комментарии вымышлены.', 'A learning project. Data and posters: AniList. The dubs and comments are invented.'],
 };
 const DAYS = { uk: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'], ru: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'], en: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] };
 export const LANGS = ['uk', 'ru', 'en'];
