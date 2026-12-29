@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Заграва</title>
+<link rel="preload" href="fonts/alegreya-sans-cyrillic-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="hero">
+  <picture>
+    <source media="(max-width:720px)" srcset="img/hero-m.webp">
+    <img src="img/hero-1600.webp" srcset="img/hero-1600.webp 1600w, img/hero-2560.webp 2560w" sizes="max(100vw,178vh)" alt="Гравюра: путник в плаще с мечом идёт к готическому замку под грозовым небом">
+  </picture>
+  <nav aria-label="Главное меню">
+    <a href="#">Каталог</a><a href="#">Расписание</a><a href="#">Мой список</a>
+    <span class="langs"><a href="#">укр</a><a href="#" aria-current="true">рус</a><a href="#">eng</a></span>
+    <a href="#">Войти</a>
+  </nav>
+  <div class="foot">
+    <h1 aria-label="Заграва">
+      <svg viewBox="-8 -34 497 142" aria-hidden="true">
+        <defs><filter id="cut" x="-3%" y="-5%" width="106%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".09 .22" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="1"/></filter>
+        <path id="A" fill-rule="evenodd" d="M27-13L38 3L63 92L71 100H41L47 93L41 71H15L9 93L15 100H-7L1 92L25 7ZM18 60H38L27 21Z"/></defs>
+        <g filter="url(#cut)">
+          <path d="M4 25L1 8L9 0L13 4H38L50 16V38L40 49L52 60V84L36 100H12L-4 84L2 70L16 87H30L37 80V65L30 56H15L19 44H29L35 37V23L30 17H14Z"/>
+          <use href="#A" x="66"/>
+          <path d="M142 4L134-4H190L197 3L190 27L181 17H160V89L168 100H150L142 108Z"/>
+          <path fill-rule="evenodd" d="M209 4L201-4H243L258 13V43L244 59H227V89L235 100H217L209 108ZM227 14V46H236L241 40V20L236 14Z"/>
+          <g transform="translate(271 0) translate(0 100) scale(1.06 1.2) translate(0 -100)"><use href="#A"/></g>
+          <path fill-rule="evenodd" d="M356 4L348-4H391L403 9V34L394 46L407 58V83L390 100H348L356 92ZM374 13V41H381L387 35V18L382 13ZM374 54V87H383L390 79V61L383 54Z"/>
+          <use href="#A" x="418"/>
+        </g>
+      </svg>
+    </h1>
+    <div class="find">
+      <form role="search"><label for="q">Найти аниме</label><input id="q" type="search" autocomplete="off" placeholder="Берсерк, Фрирен, Клеймор"></form>
+      <a class="resume" href="#"><b>Берсерк, серия 12</b><span>Продолжить с 14:32, озвучка «Вежа»</span><i style="--p:62%"></i></a>
+    </div>
+  </div>
+</header>
+</body>
+</html>
