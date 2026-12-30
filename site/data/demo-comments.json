@@ -1,0 +1,62 @@
+{
+  "berserk": [
+    {
+      "who": "Orest_K",
+      "up": 14,
+      "ep": 12,
+      "ago": 2,
+      "text": {
+        "uk": "Перше, що дивлюсь у цій озвучці після оригіналу. Голос Ґатса спочатку здавався зависоким, а до бою на мосту вже не помічаєш.",
+        "ru": "Первое, что смотрю в этой озвучке после оригинала. Голос Гатса сначала казался высоким, а к бою на мосту уже не замечаешь.",
+        "en": "First thing I’ve watched in this dub after the original. Guts sounded too high at first, but by the bridge fight I’d stopped noticing."
+      }
+    },
+    {
+      "who": "мияру",
+      "up": 31,
+      "ep": 12,
+      "ago": 5,
+      "spoiler": true,
+      "text": {
+        "uk": "Після цієї серії передивіться першу. Там усе вже показано, просто ще не розумієш, на що дивишся.",
+        "ru": "После этой серии пересмотрите первую. Там всё уже показано, просто ещё не понимаешь, на что смотришь.",
+        "en": "Go back to episode one after this. It’s all there already, you just don’t know what you’re looking at yet."
+      }
+    },
+    {
+      "who": "saltpeter",
+      "up": 9,
+      "ep": 11,
+      "ago": 26,
+      "text": {
+        "uk": "0:20, оцей кадр поставлю на заставку. Музика Хірасави тримає цю серію краще за анімацію.",
+        "ru": "0:20, вот этот кадр поставлю на заставку. Музыка Хирасавы держит эту серию лучше анимации.",
+        "en": "0:20 is going straight to my wallpaper. Hirasawa’s score carries this one harder than the animation does."
+      }
+    }
+  ],
+  "any": [
+    {
+      "who": "Daryna",
+      "up": 22,
+      "ep": 1,
+      "ago": 7,
+      "text": {
+        "uk": "Почала заради фонів, залишилась заради історії.",
+        "ru": "Начала ради фонов, осталась ради истории.",
+        "en": "Came for the backgrounds, stayed for the story."
+      }
+    },
+    {
+      "who": "kestrel",
+      "up": 4,
+      "ep": 2,
+      "ago": 30,
+      "text": {
+        "uk": "Хтось порівнював озвучки? У моїй тихі сцени трохи губляться за музикою.",
+        "ru": "Кто-нибудь сравнивал озвучки? В моей тихие сцены немного теряются за музыкой.",
+        "en": "Has anyone compared the dubs? In mine the quiet scenes get a bit lost under the music."
+      }
+    }
+  ]
+}

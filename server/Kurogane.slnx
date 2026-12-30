@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Kurogane.Tests/Kurogane.Tests.csproj" />
+  <Project Path="Kurogane/Kurogane.csproj" />
+</Solution>

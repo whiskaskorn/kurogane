@@ -1,0 +1,85 @@
+using System.Text.Json;
+using System.Threading.RateLimiting;
+using Kurogane.Accounts;
+using Kurogane.Catalog;
+using Kurogane.Data;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+
+var builder = WebApplication.CreateBuilder(
+    new WebApplicationOptions
+    {
+        Args = args,
+        // После публикации сайт лежит рядом с сервером в wwwroot, а при разработке берётся прямо из папки site
+        WebRootPath = Directory.Exists("wwwroot") ? "wwwroot" : "../../site",
+    }
+);
+var config = builder.Configuration;
+
+// ---------- База ----------
+builder.Services.AddDbContext<Db>(options => options.UseSqlite(config.GetConnectionString("Default")));
+builder.Services.AddScoped<CatalogSeeder>();
+
+// ---------- Вход ----------
+// Пароли хеширует и проверяет Identity. В браузере остаётся только зашифрованный cookie.
+builder
+    .Services.AddIdentityCore<User>(options =>
+    {
+        options.User.RequireUniqueEmail = true;
+        options.User.AllowedUserNameCharacters = ""; // какие имена годятся, решает RegisterForm
+        options.Password.RequiredLength = 8;
+        options.Password.RequireDigit = false;
+        options.Password.RequireLowercase = false;
+        options.Password.RequireUppercase = false;
+        options.Password.RequireNonAlphanumeric = false;
+        options.Lockout.MaxFailedAccessAttempts = 10;
+        options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+    })
+    .AddSignInManager()
+    .AddEntityFrameworkStores<Db>();
+builder.Services.AddAuthentication(IdentityConstants.ApplicationScheme).AddIdentityCookies();
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.Cookie.Name = "kurogane";
+    options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
+        ? CookieSecurePolicy.SameAsRequest // при разработке сайт открывают по http
+        : CookieSecurePolicy.Always;
+    options.ExpireTimeSpan = TimeSpan.FromDays(30);
+});
+builder.Services.AddAuthorization();
+builder.Services.AddDataProtection().SetApplicationName("Kurogane").PersistKeysToDbContext<Db>();
+
+// ---------- Ограничения ----------
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy("auth", http => PerMinute(http.Connection.RemoteIpAddress?.ToString(), "Limits:AuthPerMinute"));
+});
+RateLimitPartition<string> PerMinute(string? who, string setting) =>
+    RateLimitPartition.GetFixedWindowLimiter(
+        who ?? "",
+        _ => new() { PermitLimit = config.GetValue<int>(setting), Window = TimeSpan.FromMinutes(1) }
+    );
+
+// ---------- API ----------
+builder
+    .Services.AddControllers()
+    .AddJsonOptions(options =>
+        // Поля в списке ошибок называются так же, как в запросе: name, а не Name
+        options.JsonSerializerOptions.DictionaryKeyPolicy = JsonNamingPolicy.CamelCase
+    );
+
+var app = builder.Build();
+
+await using (var scope = app.Services.CreateAsyncScope())
+{
+    await scope.ServiceProvider.GetRequiredService<Db>().Database.EnsureCreatedAsync();
+    await scope.ServiceProvider.GetRequiredService<CatalogSeeder>().Run();
+}
+
+app.UseAuthentication();
+app.UseAuthorization();
+app.UseRateLimiter();
+app.MapControllers();
+app.Run();
