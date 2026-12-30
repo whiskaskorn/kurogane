@@ -1,11 +1,13 @@
 // Забирает оценки, цвета и постеры из AniList: node tools/fetch-media.mjs
 // Картинки кладёт в site/img/a (в git не попадают), остальное дописывает в site/data/catalog.json
 import fs from 'node:fs';
+import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 
-const file = new URL('../site/data/catalog.json', import.meta.url),
-  catalog = JSON.parse(fs.readFileSync(file, 'utf8')),
-  dir = new URL('../site/img/a/', import.meta.url).pathname;
+const site = path.resolve(import.meta.dirname, '../site'),
+  file = path.join(site, 'data/catalog.json'),
+  dir = path.join(site, 'img/a'),
+  catalog = JSON.parse(fs.readFileSync(file, 'utf8'));
 fs.mkdirSync(dir, { recursive: true });
 const curl = (...a) => execFileSync('curl', ['-sfL', '--retry', '3', '--max-time', '40', ...a], { maxBuffer: 5e7 });
 const get = (f, u) => fs.existsSync(f) || curl('-o', f, u);
@@ -26,8 +28,8 @@ for (const m of answer.data.Page.media) {
     console.log(
       `Расхождение: ${t.id}, у нас ${t.year} и ${t.eps} сер., в AniList ${m.seasonYear} и ${m.episodes} сер.`,
     );
-  get(`${dir}${t.id}.src`, m.coverImage.extraLarge);
-  if (m.bannerImage) get(`${dir}${t.id}.bsrc`, m.bannerImage);
+  get(path.join(dir, `${t.id}.src`), m.coverImage.extraLarge);
+  if (m.bannerImage) get(path.join(dir, `${t.id}.bsrc`), m.bannerImage);
   Object.assign(t, {
     score: m.averageScore,
     color: m.coverImage.color,
