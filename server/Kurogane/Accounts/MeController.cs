@@ -15,7 +15,7 @@ public class MeController(UserManager<User> users, Db db) : ControllerBase
     /// <summary>Гостю отвечает 204: не войти на сайт не ошибка.</summary>
     [HttpGet, AllowAnonymous]
     public async Task<ActionResult<MeDto>> Get() =>
-        await users.GetUserAsync(User) is { } user ? MeDto.From(user) : NoContent();
+        await users.GetUserAsync(User) is { } user ? await MeDto.Load(user, db) : NoContent();
 
     [HttpPut]
     public async Task<IActionResult> Update(SettingsForm form)

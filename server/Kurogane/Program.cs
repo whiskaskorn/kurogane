@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 using Kurogane.Accounts;
 using Kurogane.Catalog;
@@ -66,9 +67,14 @@ RateLimitPartition<string> PerMinute(string? who, string setting) =>
 builder
     .Services.AddControllers()
     .AddJsonOptions(options =>
+    {
         // Поля в списке ошибок называются так же, как в запросе: name, а не Name
-        options.JsonSerializerOptions.DictionaryKeyPolicy = JsonNamingPolicy.CamelCase
-    );
+        options.JsonSerializerOptions.DictionaryKeyPolicy = JsonNamingPolicy.CamelCase;
+        // Статусы словами: watching, а не 0
+        options.JsonSerializerOptions.Converters.Add(
+            new JsonStringEnumConverter(JsonNamingPolicy.CamelCase, allowIntegerValues: false)
+        );
+    });
 
 var app = builder.Build();
 

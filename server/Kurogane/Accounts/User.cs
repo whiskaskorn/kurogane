@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Identity;
 
 namespace Kurogane.Accounts;
@@ -18,4 +19,10 @@ public class User : IdentityUser<int>
 
     /// <summary>Пропускать ли заставки.</summary>
     public bool AutoSkip { get; set; }
+}
+
+public static class SignedInUser
+{
+    /// <summary>Номер того, кто прислал запрос. Лежит в cookie, в базу за ним ходить не нужно.</summary>
+    public static int Id(this ClaimsPrincipal user) => int.Parse(user.FindFirstValue(ClaimTypes.NameIdentifier)!);
 }

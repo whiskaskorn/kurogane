@@ -29,7 +29,7 @@ public class AuthController(UserManager<User> users, SignInManager<User> signIn,
             return ValidationProblem();
         }
         await signIn.SignInAsync(user, isPersistent: true);
-        return MeDto.From(user);
+        return await MeDto.Load(user, db);
     }
 
     /// <summary>Вход по почте и паролю. Не говорит, что именно не подошло.</summary>
@@ -43,7 +43,7 @@ public class AuthController(UserManager<User> users, SignInManager<User> signIn,
         var result = await signIn.PasswordSignInAsync(user, form.Password, isPersistent: true, lockoutOnFailure: true);
         if (result.IsLockedOut)
             return StatusCode(StatusCodes.Status429TooManyRequests);
-        return result.Succeeded ? MeDto.From(user) : Unauthorized();
+        return result.Succeeded ? await MeDto.Load(user, db) : Unauthorized();
     }
 
     [HttpPost("logout")]

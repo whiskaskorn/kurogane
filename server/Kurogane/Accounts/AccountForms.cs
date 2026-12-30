@@ -1,4 +1,6 @@
 using System.ComponentModel.DataAnnotations;
+using Kurogane.Data;
+using Kurogane.Library;
 
 namespace Kurogane.Accounts;
 
@@ -19,9 +21,23 @@ public record LoginForm([StringLength(254)] string Email, [StringLength(200)] st
 
 public record SettingsForm([Range(0, int.MaxValue)] int Turn, string? Voice, bool AutoNext, bool AutoSkip);
 
-/// <summary>Профиль вошедшего зрителя.</summary>
-public record MeDto(string Name, int Turn, string? Voice, bool AutoNext, bool AutoSkip)
+/// <summary>Профиль вошедшего зрителя и всё, что он смотрел: сайту хватает одного запроса, чтобы нарисовать страницу.</summary>
+public record MeDto(
+    string Name,
+    int Turn,
+    string? Voice,
+    bool AutoNext,
+    bool AutoSkip,
+    List<LibraryEntryDto> Library
+)
 {
-    public static MeDto From(User user) =>
-        new(user.UserName!, user.Turn, user.VoiceId, user.AutoNext, user.AutoSkip);
+    public static async Task<MeDto> Load(User user, Db db) =>
+        new(
+            user.UserName!,
+            user.Turn,
+            user.VoiceId,
+            user.AutoNext,
+            user.AutoSkip,
+            await LibraryEntryDto.Load(db, user.Id)
+        );
 }

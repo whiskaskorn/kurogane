@@ -1,8 +1,10 @@
 using Kurogane.Accounts;
 using Kurogane.Catalog;
+using Kurogane.Library;
 using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace Kurogane.Data;
 
@@ -15,6 +17,7 @@ public class Db(DbContextOptions<Db> options) : IdentityUserContext<User, int>(o
     public DbSet<Title> Titles => Set<Title>();
     public DbSet<Dub> Dubs => Set<Dub>();
     public DbSet<Release> Releases => Set<Release>();
+    public DbSet<LibraryEntry> Library => Set<LibraryEntry>();
 
     /// <summary>Ключи, которыми зашифрованы cookie входа. Лежат в базе, чтобы вход переживал перезапуск сервера.</summary>
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
@@ -38,5 +41,18 @@ public class Db(DbContextOptions<Db> options) : IdentityUserContext<User, int>(o
             user.HasIndex(u => u.NormalizedEmail).HasDatabaseName("EmailIndex").IsUnique();
             user.HasOne<Dub>().WithMany().HasForeignKey(u => u.VoiceId);
         });
+
+        model.Entity<LibraryEntry>(entry =>
+        {
+            entry.HasKey(e => new { e.UserId, e.TitleId });
+            entry.HasOne<User>().WithMany().HasForeignKey(e => e.UserId);
+            entry.Property(e => e.Status).HasConversion<string>(); // в базе слово Watching, а не число 0
+        });
     }
+
+    protected override void ConfigureConventions(ModelConfigurationBuilder conventions) =>
+        conventions.Properties<DateTime>().HaveConversion<UtcTime>();
+
+    // SQLite не помнит часовой пояс. Время в базе всегда по Гринвичу, при чтении возвращаем эту пометку
+    class UtcTime() : ValueConverter<DateTime, DateTime>(t => t, t => DateTime.SpecifyKind(t, DateTimeKind.Utc));
 }
