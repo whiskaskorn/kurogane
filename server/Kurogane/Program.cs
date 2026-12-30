@@ -84,6 +84,8 @@ builder
         );
     });
 
+builder.Services.AddResponseCompression(options => options.EnableForHttps = true);
+
 var app = builder.Build();
 
 await using (var scope = app.Services.CreateAsyncScope())
@@ -92,8 +94,36 @@ await using (var scope = app.Services.CreateAsyncScope())
     await scope.ServiceProvider.GetRequiredService<CatalogSeeder>().Run();
 }
 
+// ---------- Путь запроса ----------
+// Запрос проходит эти шаги сверху вниз. Файлы сайта отдаются раньше, чем проверяется вход: он им не нужен.
+app.UseResponseCompression();
+app.Use(
+    (http, next) =>
+    {
+        // Страница исполняет только наш код, даже если в комментарий сумеют протащить чужой
+        http.Response.Headers.ContentSecurityPolicy =
+            "default-src 'self'; img-src 'self' data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; "
+            + "object-src 'none'; base-uri 'none'; frame-ancestors 'none'";
+        http.Response.Headers.XContentTypeOptions = "nosniff";
+        return next();
+    }
+);
+app.UseDefaultFiles();
+app.UseStaticFiles(
+    new StaticFileOptions
+    {
+        OnPrepareResponse = file =>
+        {
+            // Код браузер каждый раз сверяет с сервером, картинки, шрифты и видео хранит неделю
+            var isCode = Path.GetExtension(file.File.Name) is ".html" or ".js" or ".css" or ".json";
+            file.Context.Response.Headers.CacheControl = isCode ? "no-cache" : "public, max-age=604800";
+        },
+    }
+);
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseRateLimiter();
 app.MapControllers();
+// Без сервера сайт читает файл js/server.js, где написано false. Так он узнаёт, куда обращаться за данными
+app.MapGet("/js/server.js", () => Results.Text("export const server = true;\n", "text/javascript"));
 app.Run();

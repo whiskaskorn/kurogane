@@ -1,0 +1,76 @@
+using System.Net.Http.Headers;
+
+namespace Kurogane.Tests;
+
+public class SiteTests(Site site) : IClassFixture<Site>
+{
+    [Fact]
+    public async Task Server_gives_out_the_site_itself()
+    {
+        var response = await site.Guest().GetAsync("/");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("text/html", response.Content.Headers.ContentType?.MediaType);
+        Assert.Contains("js/app.js", await response.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
+    public async Task Pages_learn_that_there_is_a_server()
+    {
+        var response = await site.Guest().GetAsync("/js/server.js");
+
+        Assert.Equal("text/javascript", response.Content.Headers.ContentType?.MediaType);
+        Assert.Contains("export const server = true;", await response.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
+    public async Task Video_comes_in_parts_so_that_seeking_works()
+    {
+        var request = new HttpRequestMessage(HttpMethod.Get, "/media/demo.mp4") { Headers = { Range = new RangeHeaderValue(100, 199) } };
+
+        var response = await site.Guest().SendAsync(request);
+
+        Assert.Equal(HttpStatusCode.PartialContent, response.StatusCode);
+        Assert.Equal(100, response.Content.Headers.ContentLength);
+    }
+
+    [Theory]
+    [InlineData("/js/app.js", "no-cache")] // после обновления сайта браузер сразу возьмёт новый код
+    [InlineData("/", "no-cache")]
+    [InlineData("/img/knight.webp", "public, max-age=604800")]
+    public async Task Browser_knows_how_long_to_keep_a_file(string path, string expected)
+    {
+        var response = await site.Guest().GetAsync(path);
+
+        Assert.Equal(expected, response.Headers.CacheControl?.ToString());
+    }
+
+    [Theory]
+    [InlineData("/")]
+    [InlineData("/api/catalog")]
+    public async Task Pages_run_only_their_own_code(string path)
+    {
+        var response = await site.Guest().GetAsync(path);
+
+        Assert.Contains("default-src 'self'", response.Headers.GetValues("Content-Security-Policy").Single());
+        Assert.Equal("nosniff", response.Headers.GetValues("X-Content-Type-Options").Single());
+    }
+
+    [Fact]
+    public async Task Text_is_compressed()
+    {
+        var request = new HttpRequestMessage(HttpMethod.Get, "/api/catalog") { Headers = { AcceptEncoding = { new("br") } } };
+
+        var response = await site.Guest().SendAsync(request);
+
+        Assert.Equal(["br"], response.Content.Headers.ContentEncoding);
+    }
+
+    [Theory]
+    [InlineData("/api/nope")]
+    [InlineData("/nope.html")]
+    public async Task Missing_page_is_not_found(string path)
+    {
+        Assert.Equal(HttpStatusCode.NotFound, (await site.Guest().GetAsync(path)).StatusCode);
+    }
+}
