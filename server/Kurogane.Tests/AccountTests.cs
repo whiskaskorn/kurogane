@@ -196,6 +196,71 @@ public class AccountTests(Site site) : IClassFixture<Site>
     }
 
     [Fact]
+    public async Task New_password_replaces_the_old_one_and_signs_out_other_devices()
+    {
+        var laptop = await site.SignedUp("Silat");
+        var phone = site.Guest();
+        await Login(phone, "silat@example.com");
+
+        var response = await laptop.PutAsJsonAsync("/api/me/password", new { current = Site.Password, next = "совсем другой" });
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal("Silat", await Name(laptop));
+        Assert.Equal(HttpStatusCode.NoContent, (await phone.GetAsync("/api/me")).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await Login(phone, "silat@example.com")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await Login(phone, "silat@example.com", "совсем другой")).StatusCode);
+    }
+
+    [Theory]
+    [InlineData("current", "не тот пароль", "совсем другой")]
+    [InlineData("next", Site.Password, "коротко")]
+    public async Task Password_stays_when_the_form_is_wrong(string field, string current, string next)
+    {
+        var name = $"Dolos{Guid.NewGuid().ToString()[..8]}";
+        var client = await site.SignedUp(name);
+
+        var response = await client.PutAsJsonAsync("/api/me/password", new { current, next });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal([field], (await response.Json())["errors"]!.AsObject().Select(e => e.Key));
+        Assert.Equal(HttpStatusCode.OK, (await Login(site.Guest(), Site.Email(name))).StatusCode);
+    }
+
+    [Fact]
+    public async Task Deleted_profile_takes_its_data_along()
+    {
+        var laptop = await site.SignedUp("Rosine");
+        var phone = site.Guest();
+        await Login(phone, "rosine@example.com");
+        await laptop.PutAsJsonAsync("/api/library/ranking/rating", new { rating = 9 });
+        await laptop.PostAsJsonAsync("/api/titles/ranking/comments", new { episode = 1, text = "улетаю", spoiler = false });
+
+        var response = await laptop.PostAsJsonAsync("/api/me/delete", new { password = Site.Password });
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await laptop.GetAsync("/api/me")).StatusCode);
+        Assert.Empty((await site.Guest().GetJson("/api/titles/ranking/comments"))["items"]!.AsArray());
+        // На втором устройстве cookie ещё есть, но писать от имени удалённого уже нельзя
+        var late = await phone.PutAsJsonAsync("/api/library/ranking/rating", new { rating = 1 });
+        Assert.Equal(HttpStatusCode.Unauthorized, late.StatusCode);
+        // Имя и почта свободны, и новому владельцу не достаётся чужая библиотека
+        var again = await site.SignedUp("Rosine");
+        Assert.Empty((await again.GetJson("/api/me"))["library"]!.AsArray());
+    }
+
+    [Fact]
+    public async Task Profile_is_not_deleted_without_the_password()
+    {
+        var client = await site.SignedUp("Zepek");
+
+        var response = await client.PostAsJsonAsync("/api/me/delete", new { password = "не тот пароль" });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(["password"], (await response.Json())["errors"]!.AsObject().Select(e => e.Key));
+        Assert.Equal("Zepek", await Name(client));
+    }
+
+    [Fact]
     public async Task Guest_cannot_change_a_profile()
     {
         var response = await site.Guest().PutAsJsonAsync("/api/me", new { turn = 1, voice = "vezha", autoNext = true, autoSkip = true });

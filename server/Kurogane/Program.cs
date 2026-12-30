@@ -47,6 +47,13 @@ builder.Services.ConfigureApplicationCookie(options =>
         ? CookieSecurePolicy.SameAsRequest // при разработке сайт открывают по http
         : CookieSecurePolicy.Always;
     options.ExpireTimeSpan = TimeSpan.FromDays(30);
+    // Сверяем cookie с базой при каждом запросе: сменили пароль или удалили профиль, и другие устройства сразу выходят
+    options.Events.OnValidatePrincipal = async context =>
+    {
+        var signIn = context.HttpContext.RequestServices.GetRequiredService<SignInManager<User>>();
+        if (await signIn.ValidateSecurityStampAsync(context.Principal) is null)
+            context.RejectPrincipal();
+    };
 });
 builder.Services.AddAuthorization();
 builder.Services.AddDataProtection().SetApplicationName("Kurogane").PersistKeysToDbContext<Db>();

@@ -21,6 +21,13 @@ public record LoginForm([StringLength(254)] string Email, [StringLength(200)] st
 
 public record SettingsForm([Range(0, int.MaxValue)] int Turn, string? Voice, bool AutoNext, bool AutoSkip);
 
+public record PasswordForm(
+    [StringLength(200)] string Current,
+    [StringLength(200, MinimumLength = 8)] string Next
+);
+
+public record DeleteForm([StringLength(200)] string Password);
+
 /// <summary>Профиль вошедшего зрителя и всё, что он смотрел: сайту хватает одного запроса, чтобы нарисовать страницу.</summary>
 public record MeDto(
     string Name,
