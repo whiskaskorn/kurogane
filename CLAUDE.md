@@ -30,6 +30,7 @@
 | `tests/` | Сценарии в браузере (Playwright): `flow.cjs` без сервера, `server.cjs` с сервером, общее в `browser.cjs` |
 | `tools/`, `art/` | Постеры из AniList, гравюры, демо-ролик |
 | `Dockerfile`, `render.yaml` | Образ для хостинга и настройки Render |
+| `.devcontainer/` | Рабочее место в GitHub Codespaces: сайт с сервером без установки и регистраций |
 | `.github/workflows/site.yml` | Проверки после каждой отправки кода, потом выкладка на GitHub Pages |
 
 Как клиент узнаёт о сервере: `site/js/server.js` говорит `false`, а ASP.NET на тот же адрес отвечает `true`. Дальше:

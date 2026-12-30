@@ -8,7 +8,13 @@
 
 Сервер на ASP.NET Core 10, клиент на HTML, CSS и JavaScript без сборки. Проект учебный, поэтому код сервера написан так, чтобы его было удобно читать.
 
-## Запуск
+## Посмотреть, ничего не устанавливая
+
+[Откройте репозиторий в GitHub Codespaces](https://codespaces.new/whiskaskorn/kurogane?quickstart=1) и нажмите зелёную кнопку. GitHub сам скачает постеры, соберёт и запустит сайт, это займёт несколько минут. Потом он предложит открыть порт 5264: это и есть сайт, видите его только вы. Там же можно править код.
+
+Личному аккаунту GitHub даёт на это [120 часов процессора в месяц](https://docs.github.com/en/billing/concepts/product-billing/github-codespaces) бесплатно, то есть 60 часов работы на обычной машине с двумя ядрами.
+
+## Запуск у себя
 
 Нужны [.NET 10](https://dotnet.microsoft.com/download), [Node 22+](https://nodejs.org) и [Python 3.10+](https://www.python.org).
 

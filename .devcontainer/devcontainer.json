@@ -1,0 +1,11 @@
+// Готовое рабочее место в браузере: на странице репозитория Code → Codespaces → Create codespace.
+// Постеры, сборка и запуск происходят сами, сайт открывается на порту 5264.
+{
+  "name": "Kurogane",
+  "image": "mcr.microsoft.com/devcontainers/dotnet:3-10.0-noble",
+  "onCreateCommand": "sudo apt-get update && sudo apt-get install -y --no-install-recommends nodejs python3-numpy python3-pil",
+  "updateContentCommand": "node tools/fetch-media.mjs && python3 tools/make-media.py && dotnet build server",
+  "postAttachCommand": "dotnet run --project server/Kurogane",
+  "portsAttributes": { "5264": { "label": "Сайт", "onAutoForward": "openBrowser" } },
+  "customizations": { "vscode": { "extensions": ["ms-dotnettools.csdevkit", "humao.rest-client"] } }
+}

@@ -80,8 +80,10 @@ public class CatalogSeeder(Db db, IConfiguration config, IWebHostEnvironment env
     {
         await db.Releases.ExecuteDeleteAsync();
         foreach (var (day, releases) in days.Index())
-        foreach (var item in releases)
-            db.Releases.Add(new Release { Day = day, TitleId = item.Title, DubId = item.Dub, Episode = item.Ep });
+        {
+            foreach (var item in releases)
+                db.Releases.Add(new Release { Day = day, TitleId = item.Title, DubId = item.Dub, Episode = item.Ep });
+        }
         await db.SaveChangesAsync();
     }
 }
