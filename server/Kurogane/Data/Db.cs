@@ -13,7 +13,7 @@ namespace Kurogane.Data;
 /// База данных сайта. Каждое свойство ниже соответствует таблице.
 /// Таблицы для входа (зрители и их вспомогательные данные) добавляет базовый класс Identity.
 /// </summary>
-public class Db(DbContextOptions<Db> options) : IdentityUserContext<User, int>(options), IDataProtectionKeyContext
+public class Db(DbContextOptions options) : IdentityUserContext<User, int>(options), IDataProtectionKeyContext
 {
     public DbSet<Title> Titles => Set<Title>();
     public DbSet<Dub> Dubs => Set<Dub>();

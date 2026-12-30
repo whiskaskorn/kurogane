@@ -19,7 +19,12 @@ var builder = WebApplication.CreateBuilder(
 var config = builder.Configuration;
 
 // ---------- База ----------
-builder.Services.AddDbContext<Db>(options => options.UseSqlite(config.GetConnectionString("Default")));
+// Файл SQLite или PostgreSQL, смотря что написано в строке подключения. Остальной код разницы не видит
+var connection = config.GetConnectionString("Default")!;
+if (Postgres.IsPostgres(connection))
+    builder.Services.AddDbContext<Db, PostgresDb>(options => options.UsePostgres(connection));
+else
+    builder.Services.AddDbContext<Db>(options => options.UseSqlite(connection));
 builder.Services.AddScoped<CatalogSeeder>();
 
 // ---------- Вход ----------

@@ -8,8 +8,8 @@ public class Site : WebApplicationFactory<Program>
 {
     public const string Password = "черный меч 1997";
 
-    /// <summary>Файл базы. Чтобы проверить перезапуск сервера, второй Site можно открыть на том же файле.</summary>
-    public string Database { get; init; } = Path.Combine(Path.GetTempPath(), $"kurogane-{Guid.NewGuid():N}.db");
+    /// <summary>Строка подключения. Чтобы проверить перезапуск сервера, второй Site можно открыть на той же базе.</summary>
+    public string Database { get; init; } = NewDatabase();
 
     /// <summary>Настройки сервера поверх appsettings.json.</summary>
     public Dictionary<string, string> Settings { get; } = new()
@@ -22,7 +22,7 @@ public class Site : WebApplicationFactory<Program>
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
-        builder.UseSetting("ConnectionStrings:Default", $"Data Source={Database}");
+        builder.UseSetting("ConnectionStrings:Default", Database);
         foreach (var (key, value) in Settings) builder.UseSetting(key, value);
     }
 
@@ -36,6 +36,15 @@ public class Site : WebApplicationFactory<Program>
         var response = await client.PostAsJsonAsync("/api/auth/register", new { name, email = Email(name), password = Password });
         response.EnsureSuccessStatusCode();
         return client;
+    }
+
+    // Обычно база лежит в файле. Если задана переменная TEST_POSTGRES, те же тесты идут на PostgreSQL
+    static string NewDatabase()
+    {
+        var name = $"kurogane-{Guid.NewGuid():N}";
+        return Environment.GetEnvironmentVariable("TEST_POSTGRES") is { } server
+            ? $"{server};Database={name}"
+            : $"Data Source={Path.Combine(Path.GetTempPath(), name + ".db")}";
     }
 
     /// <summary>Почта, с которой SignedUp регистрирует зрителя.</summary>
