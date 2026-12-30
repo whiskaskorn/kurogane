@@ -90,7 +90,8 @@ var app = builder.Build();
 
 await using (var scope = app.Services.CreateAsyncScope())
 {
-    await scope.ServiceProvider.GetRequiredService<Db>().Database.EnsureCreatedAsync();
+    // Миграции приводят базу к нынешнему виду, а данные в ней оставляют
+    await scope.ServiceProvider.GetRequiredService<Db>().Database.MigrateAsync();
     await scope.ServiceProvider.GetRequiredService<CatalogSeeder>().Run();
 }
 
