@@ -169,6 +169,33 @@ public class AccountTests(Site site) : IClassFixture<Site>
     }
 
     [Fact]
+    public async Task Visitors_behind_the_same_proxy_have_separate_limits()
+    {
+        await using var strict = new Site
+        {
+            Settings =
+            {
+                ["ForwardedHeaders_Enabled"] = "true", // в образе это ASPNETCORE_FORWARDEDHEADERS_ENABLED
+                ["ForwardedHeaders:ForwardedForHeaderName"] = "X-Real-Ip",
+                ["Limits:AuthPerMinute"] = "1",
+            },
+        };
+
+        Assert.Equal(HttpStatusCode.Unauthorized, await Attempt("203.0.113.1"));
+        Assert.Equal(HttpStatusCode.TooManyRequests, await Attempt("203.0.113.1"));
+        Assert.Equal(HttpStatusCode.Unauthorized, await Attempt("203.0.113.2"));
+
+        // Так запрос приходит через хостинг: последним в X-Forwarded-For стоит он сам, а не зритель
+        async Task<HttpStatusCode> Attempt(string visitor)
+        {
+            var guest = strict.Guest();
+            guest.DefaultRequestHeaders.Add("X-Real-Ip", visitor);
+            guest.DefaultRequestHeaders.Add("X-Forwarded-For", $"{visitor}, 198.51.100.7");
+            return (await Login(guest, "nobody@example.com")).StatusCode;
+        }
+    }
+
+    [Fact]
     public async Task Settings_follow_the_viewer_to_another_device()
     {
         var laptop = await site.SignedUp("Farnese");

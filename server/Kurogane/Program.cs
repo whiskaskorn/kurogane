@@ -63,6 +63,9 @@ builder.Services.AddAuthorization();
 builder.Services.AddDataProtection().SetApplicationName("Kurogane").PersistKeysToDbContext<Db>();
 
 // ---------- Ограничения ----------
+// Попытки входа считаем по адресу зрителя. На хостинге запрос приходит через посредников, поэтому настоящий адрес
+// лежит в заголовке. Как он называется, у каждого хостинга своё и задаётся в настройках
+builder.Services.Configure<ForwardedHeadersOptions>(config.GetSection("ForwardedHeaders"));
 builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = 256 * 1024); // больше сайту не нужно
 builder.Services.AddRateLimiter(options =>
 {
