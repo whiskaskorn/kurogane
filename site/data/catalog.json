@@ -20,7 +20,12 @@
       "kind": "dub",
       "name": { "uk": "Голос у костра", "ru": "Голос у костра", "en": "Golos u Kostra" }
     },
-    { "id": "lantern", "lang": "en", "kind": "dub", "name": { "uk": "Lantern", "ru": "Lantern", "en": "Lantern" } },
+    {
+      "id": "lantern",
+      "lang": "en",
+      "kind": "dub",
+      "name": { "uk": "Lantern", "ru": "Lantern", "en": "Lantern" }
+    },
     {
       "id": "orig",
       "lang": "ja",

@@ -1,7 +1,6 @@
-import { titles, byId, dubById, comments, ready } from './data.js';
-import { media } from './media.js';
-import { t, lang, epNo } from './i18n.js';
-import { user, progress, watched, list, rating, voice, resume, myComments, likes, draft } from './store.js';
+import { titles, byId, dubById, ready } from './data.js';
+import { t, lang } from './i18n.js';
+import { watched, list, rating, voice, watch, startOf, resume } from './store.js';
 import {
   $,
   esc,
@@ -16,11 +15,10 @@ import {
   chooseList,
   chooseScore,
   dubNote,
-  toast,
   ask,
 } from './ui.js';
-import { createPlayer, clock } from './player.js';
-import { crest } from './crest.js';
+import { createPlayer } from './player.js';
+import { createTalk } from './talk.js';
 
 export function render(v, { id, ep: want }) {
   const a = byId(id);
@@ -28,11 +26,9 @@ export function render(v, { id, ep: want }) {
     v.innerHTML = `<section class="page lost"><h1>${t('notFound')}</h1><a class="btn" href="#catalog">${t('toCatalog')}</a></section>`;
     return;
   }
-  const m = media[id] || {},
-    film = a.eps === 1;
+  const film = a.eps === 1;
   let ep = want ? Math.min(Math.max(1, want), a.eps) : resume(a).ep,
-    dub = voice.best(a, ep),
-    tab;
+    dub = voice.best(a, ep);
   document.documentElement.style.setProperty('--c', color(id));
   v.innerHTML = `<article class="anime">
   <div class="left"><div class="pl" id="pl"></div>
@@ -40,8 +36,8 @@ export function render(v, { id, ep: want }) {
     <section class="about2"><h2>${t('about')}</h2><div class="abox"><div id="cover"></div><p>${a.about[lang]}</p><dl>${[
       [t('year'), a.year],
       [t('studio'), a.studio],
-      [t('genres'), (m.genres || []).map(t).join(', ')],
-      [t(film ? 'filmLength' : 'length'), m.min ? `${m.min} ${t('min')}` : ''],
+      [t('genres'), a.genres.map(t).join(', ')],
+      [t(film ? 'filmLength' : 'length'), a.min ? `${a.min} ${t('min')}` : ''],
     ]
       .filter((x) => x[1])
       .map(([k, x]) => `<div><dt>${k}</dt><dd>${x}</dd></div>`)
@@ -57,25 +53,14 @@ export function render(v, { id, ep: want }) {
 
   const epLabel = (n) => (film ? nm(a) : `${t('toEp')} ${n}`);
   const pl = createPlayer($('pl'), {
-    time(f) {
-      if (!(f >= 0)) return;
-      progress.set(id, ep, f);
-      if (f > 0.9 && !watched.get(id).has(ep)) {
-        watched.add(id, ep);
-        if (watched.get(id).size === a.eps) list.set(id, 'done');
+    time(share, stopped) {
+      if (watch(a, ep, share, stopped)) {
         paint();
-      }
-      if (!list.get(id) || list.get(id) === 'planned') {
-        list.set(id, 'watching');
         tools();
       }
     },
     end() {
-      watched.add(id, ep);
-      progress.set(id, ep, 1);
-      if (watched.get(id).size === a.eps) list.set(id, 'done');
-      paint();
-      tools();
+      this.time(1, true);
       return ep < a.eps ? `${t('toEp')} ${ep + 1}` : '';
     },
     next() {
@@ -86,17 +71,9 @@ export function render(v, { id, ep: want }) {
     },
     dub: () => chooseDub(a, dub, setDub),
   });
-  const load = (o = {}) => {
-    const p = progress.get(id);
-    pl.load({
-      id,
-      title: nm(a),
-      note: epLabel(ep),
-      dub: dubById(dub).name[lang],
-      pos: p?.ep === ep && p.pos < 0.92 ? p.pos : 0,
-      ...o,
-    });
-  };
+  const load = (o) =>
+    pl.load({ id, title: nm(a), note: epLabel(ep), dub: dubById(dub).name[lang], pos: startOf(a, ep), ...o });
+  const talk = createTalk($('talk'), a, pl.at);
 
   function go(n, auto) {
     if (ready(a, dub) < n) {
@@ -115,7 +92,7 @@ export function render(v, { id, ep: want }) {
     const same = n === ep;
     ep = n;
     if (!same) {
-      tab = undefined;
+      talk.show(ep);
       try {
         history.replaceState(null, '', link(id, ep));
       } catch {}
@@ -124,7 +101,6 @@ export function render(v, { id, ep: want }) {
     if (voice.get() && a.dubs.includes(voice.get()) && ready(a, voice.get()) >= n) dub = voice.get();
     load({ auto });
     paint();
-    talk();
   }
   function setDub(d) {
     const n = ready(a, d),
@@ -151,7 +127,7 @@ export function render(v, { id, ep: want }) {
     const seen = watched.get(id),
       n = ready(a, dub);
     $('now').innerHTML = film
-      ? `<b>${t('film')}${m.min ? `, ${m.min} ${t('min')}` : ''}</b>`
+      ? `<b>${t('film')}${a.min ? `, ${a.min} ${t('min')}` : ''}</b>`
       : `<button data-go="${ep - 1}" ${ep > 1 ? '' : 'disabled'} aria-label="${t('prevEp')}">${icon('prev')}</button><b>${t('toEp')} ${ep} <small>${t('of')} ${a.eps}</small></b><button data-go="${ep + 1}" ${ep < a.eps ? '' : 'disabled'} aria-label="${t('next')}">${icon('next')}</button>`;
     $('dubs').innerHTML = voice
       .order(a)
@@ -177,35 +153,7 @@ export function render(v, { id, ep: want }) {
     const s = list.get(id),
       r = rating.get(id);
     $('tools').innerHTML =
-      `<button data-act="list">${icon(s ? 'check' : 'plus')}<span>${s ? t(s) : t('addList')}</span></button><button data-act="rate" class="${r ? 'lit' : ''}">${icon('star')}<span>${r ? r : t('rate')}</span></button>${m.trailer ? `<a href="https://www.youtube.com/watch?v=${esc(m.trailer)}" target="_blank" rel="noopener">${icon('film')}<span>${t('trailer')}</span></a>` : ''}`;
-  }
-  /* ---------- комментарии ---------- */
-  const ago = (h) =>
-    h < 1
-      ? t('justNow')
-      : h < 48
-        ? `${Math.floor(h)} ${t('hAgo')}`
-        : new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'long' }).format(Date.now() - h * 36e5);
-  function talk() {
-    const me = user.get(),
-      mine = myComments.get(id).map((c) => ({ ...c, mine: true, ago: (Date.now() - c.at) / 36e5 }));
-    const all = [
-        ...mine,
-        ...(comments[id] || comments.any).map((c, i) => ({
-          ...c,
-          key: `${id}.${i}`,
-          ep: Math.min(c.ep, a.eps),
-          text: c.text[lang],
-        })),
-      ],
-      here = all.filter((c) => c.ep === ep);
-    if (film) tab = 'all';
-    else tab ??= here.length ? 'ep' : 'all';
-    const shown = tab === 'ep' ? here : all;
-    $('talk').innerHTML =
-      `<div class="h"><h2>${t('comments')}</h2>${film ? '' : `<div class="seg"><button data-tab="ep" aria-pressed="${tab === 'ep'}">${t('cEp')} ${ep}</button><button data-tab="all" aria-pressed="${tab === 'all'}">${t('cAll')}</button></div>`}</div>
-    ${me ? `<form id="say">${crest(me.name, me.turn)}<div><textarea id="cText" rows="2" maxlength="1000" placeholder="${film ? t('comments') : t('write')}" aria-label="${t('write')}">${esc(draft.get(id))}</textarea><p class="hint">${t('cHint')}</p><div class="send"><label><input type="checkbox" id="cSpoil"><span>${t('spoiler')}</span></label><button class="btn">${t('send')}</button></div></div></form>` : `<a class="btn wide2" href="#login" data-login>${t('loginToComment')}</a>`}
-    <ul>${shown.map((c) => `<li>${crest(c.who, c.turn)}<div><p class="by"><b>${esc(c.who)}</b> <small>${film ? '' : `${epNo(c.ep)}, `}${ago(c.ago)}</small></p>${c.spoiler ? `<button class="veil" data-veil>${t('reveal')}</button>` : ''}<p class="txt" ${c.spoiler ? 'hidden' : ''}>${esc(c.text).replace(/(^|[^\d:])(\d{1,2}:[0-5]\d)(?![\d:])/g, '$1<button data-at="$2">$2</button>')}</p><button class="up" data-like="${esc(c.key)}" aria-pressed="${likes.has(c.key)}" aria-label="${t('like')}">${icon('up')}${(c.up || 0) + likes.has(c.key) || ''}</button>${c.mine ? `<button class="up" data-del="${esc(c.key)}">${icon('trash')}${t('remove')}</button>` : ''}</div></li>`).join('') || `<li class="none">${t('noComments')}</li>`}</ul>`;
+      `<button data-act="list">${icon(s ? 'check' : 'plus')}<span>${s ? t(s) : t('addList')}</span></button><button data-act="rate" class="${r ? 'lit' : ''}">${icon('star')}<span>${r ? r : t('rate')}</span></button>${a.trailer ? `<a href="https://www.youtube.com/watch?v=${esc(a.trailer)}" target="_blank" rel="noopener">${icon('film')}<span>${t('trailer')}</span></a>` : ''}`;
   }
   v.onclick = (e) => {
     const b = e.target.closest('button,a');
@@ -217,57 +165,15 @@ export function render(v, { id, ep: want }) {
     } else if (d.dub) setDub(d.dub);
     else if (d.act === 'list') chooseList(id, tools);
     else if (d.act === 'rate') chooseScore(id, tools);
-    else if (d.tab) {
-      tab = d.tab;
-      talk();
-    } else if (d.like) {
-      likes.toggle(d.like);
-      talk();
-    } else if (d.del) {
-      myComments.set(
-        id,
-        myComments.get(id).filter((c) => c.key !== d.del),
-      );
-      talk();
-    } else if ('veil' in d) {
-      b.nextElementSibling.hidden = false;
-      b.remove();
-    } else if (d.at) {
-      const [x, y] = d.at.split(':');
-      pl.at(x * 60 + +y);
-    } else if ('login' in d) ask.back = location.hash;
-  };
-  v.oninput = (e) => {
-    if (e.target.id === 'cText') draft.set(id, e.target.value);
-  };
-  v.onsubmit = (e) => {
-    e.preventDefault();
-    const text = $('cText').value.trim();
-    if (!text) return $('cText').focus();
-    const me = user.get();
-    myComments.set(id, [
-      {
-        key: 'm' + Date.now().toString(36),
-        who: me.name,
-        turn: me.turn,
-        ep,
-        at: Date.now(),
-        spoiler: $('cSpoil').checked,
-        text,
-      },
-      ...myComments.get(id),
-    ]);
-    draft.set(id, '');
-    talk();
   };
   if (ready(a, dub) < ep) ep = Math.max(1, ready(a, dub));
   load({ auto: ask.play });
   ask.play = false;
   paint();
   tools();
-  talk();
+  talk.show(ep);
   return () => {
     pl.destroy();
-    v.onclick = v.oninput = v.onsubmit = null;
+    v.onclick = null;
   };
 }

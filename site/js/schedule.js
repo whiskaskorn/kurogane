@@ -7,7 +7,7 @@ export function render(v, { fresh }) {
   const now = today(),
     mine = voice.get();
   v.innerHTML = `<section class="page"><h1>${t('week')}</h1><div class="days jump">${days.map((d, i) => `<button data-to="${i}" aria-selected="${i === now}">${d}</button>`).join('')}</div>
-  <div class="week">${schedule.map((l, i) => `<section id="d${i}" class="${i === now ? 'now' : i < now ? 'past' : ''}"><h2>${dayName(i)}${i === now ? ` <small>${t('today')}</small>` : ''}</h2>${l.map(([id, ep, d]) => `<a href="${link(id, ep)}" class="${d === mine ? 'mine' : ''}">${plate(id, { share: i <= now ? 1 : 0 })}<span><b>${nm(byId(id))}</b><small>${epNo(ep)}${i > now ? `, ${t('coming')}` : ''}</small><small>${icon('voice')}${dubById(d).name[lang]}</small></span></a>`).join('')}</section>`).join('')}</div></section>`;
+  <div class="week">${schedule.map((l, i) => `<section id="d${i}" class="${i === now ? 'now' : i < now ? 'past' : ''}"><h2>${dayName(i)}${i === now ? ` <small>${t('today')}</small>` : ''}</h2>${l.map(({ title, ep, dub }) => `<a href="${link(title, ep)}" class="${dub === mine ? 'mine' : ''}">${plate(title, { share: i <= now ? 1 : 0 })}<span><b>${nm(byId(title))}</b><small>${epNo(ep)}${i > now ? `, ${t('coming')}` : ''}</small><small>${icon('voice')}${dubById(dub).name[lang]}</small></span></a>`).join('')}</section>`).join('')}</div></section>`;
   const to = (i, smooth) => {
     const e = v.querySelector('#d' + i);
     scrollTo({ top: e.getBoundingClientRect().top + scrollY - 128, behavior: smooth ? 'smooth' : 'instant' });

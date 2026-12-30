@@ -1,5 +1,4 @@
 import { titles, byId, dubById, featured, schedule, moods, today } from './data.js';
-import { media } from './media.js';
 import { t, lang, days, epCount, titleCount, epNo, epTag, minLeft } from './i18n.js';
 import { progress, list, voice, resume } from './store.js';
 import { $, icon, plate, nm, score, color, link, chooseDub, chooseList, ask } from './ui.js';
@@ -20,7 +19,7 @@ export function render(v) {
     .slice(0, 8);
   v.innerHTML = `<section class="feat" id="feat"><div class="stage">${featured.map((id) => `<div class="slide"><div class="wide">${plate(id, { size: '-b' })}</div><div class="tall">${plate(id)}</div></div>`).join('')}</div>
     <div class="info" id="info"></div><div class="reel">${featured.map((id, i) => `<button data-go="${i}" aria-label="${nm(byId(id))}">${plate(id, { size: '-t' })}<i></i></button>`).join('')}</div></section>
-  ${cont.length ? `<section class="band"><h2>${t('continue')}</h2><div class="row cont">${cont.map(([a, p]) => `<a href="${link(a.id, p.ep)}" data-play>${plate(a.id, { size: '-b', share: Math.max(p.pos, 0.06) })}<span class="go">${icon('play')}</span><i style="--p:${p.pos * 100}%"></i><b>${nm(a)}</b><small>${a.eps > 1 ? `${epNo(p.ep)}, ` : ''}${minLeft(Math.max(1, Math.round((media[a.id]?.min || 24) * (1 - p.pos))))}</small></a>`).join('')}</div></section>` : ''}
+  ${cont.length ? `<section class="band"><h2>${t('continue')}</h2><div class="row cont">${cont.map(([a, p]) => `<a href="${link(a.id, p.ep)}" data-play>${plate(a.id, { size: '-b', share: Math.max(p.pos, 0.06) })}<span class="go">${icon('play')}</span><i style="--p:${p.pos * 100}%"></i><b>${nm(a)}</b><small>${a.eps > 1 ? `${epNo(p.ep)}, ` : ''}${minLeft(Math.max(1, Math.round((a.min || 24) * (1 - p.pos))))}</small></a>`).join('')}</div></section>` : ''}
   <section class="band"><div class="h"><h2>${t('newEps')}</h2><div class="days" role="tablist">${days.map((d, i) => `<button role="tab" data-day="${i}">${d}</button>`).join('')}</div></div><div class="grid" id="eps"></div></section>
   <section class="band"><h2>${t('moodsH')}</h2><div class="moods">${moods
     .map((m) => {
@@ -69,10 +68,10 @@ export function render(v) {
     const mine = voice.get(),
       out = i <= today();
     $('eps').innerHTML = [...schedule[i]]
-      .sort((a, b) => (b[2] === mine) - (a[2] === mine))
+      .sort((a, b) => (b.dub === mine) - (a.dub === mine))
       .map(
-        ([id, ep, d]) =>
-          `<a href="${link(id, ep)}" class="${d === mine ? 'mine' : ''}">${plate(id, { share: out ? 1 : 0 })}<span class="ep">${epTag(ep)}</span><strong>${nm(byId(id))}</strong><small>${icon('voice')}${dubById(d).name[lang]}${out ? '' : `, ${t('coming')}`}</small></a>`,
+        ({ title, ep, dub }) =>
+          `<a href="${link(title, ep)}" class="${dub === mine ? 'mine' : ''}">${plate(title, { share: out ? 1 : 0 })}<span class="ep">${epTag(ep)}</span><strong>${nm(byId(title))}</strong><small>${icon('voice')}${dubById(dub).name[lang]}${out ? '' : `, ${t('coming')}`}</small></a>`,
       )
       .join('');
   }

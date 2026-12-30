@@ -761,7 +761,10 @@ dialog::backdrop {
   pointer-events: none;
   transition: 0.2s;
   clip-path: var(--cut);
-  white-space: nowrap;
+  width: max-content;
+  max-width: calc(100vw - 2 * var(--g));
+  text-align: center;
+  line-height: 1.25;
 }
 .toast.on {
   opacity: 1;

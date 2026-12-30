@@ -1,5 +1,4 @@
 import { titles, moods, dubs, dubById } from './data.js';
-import { media } from './media.js';
 import { t, lang, epCount, titleCount } from './i18n.js';
 import { plate, nm, score, link, $ } from './ui.js';
 
@@ -10,15 +9,13 @@ const YEARS = { y90: (y) => y < 2000, y00: (y) => y >= 2000 && y < 2016, y16: (y
 const SORT = {
   new: (a, b) => b.year - a.year,
   old: (a, b) => a.year - b.year,
-  top: (a, b) => (media[b.id]?.score || 0) - (media[a.id]?.score || 0),
+  top: (a, b) => (b.score || 0) - (a.score || 0),
   short: (a, b) => a.eps - b.eps,
 };
 const LANG = { uk: 'укр', ru: 'рус', en: 'eng', ja: '日本' };
 
 export function render(v) {
-  const genres = [...new Set(titles.flatMap((a) => media[a.id]?.genres || []))].sort((a, b) =>
-    t(a).localeCompare(t(b), lang),
-  );
+  const genres = [...new Set(titles.flatMap((a) => a.genres))].sort((a, b) => t(a).localeCompare(t(b), lang));
   const options = {
     mood: [['', t('allMoods')], ...moods.map((m) => [m, t('m.' + m)])],
     genre: [['', t('anyGenre')], ...genres.map((g) => [g, t(g)])],
@@ -54,7 +51,7 @@ export function render(v) {
       .filter(
         (a) =>
           (!filter.mood || a.mood === filter.mood) &&
-          (!filter.genre || media[a.id]?.genres.includes(filter.genre)) &&
+          (!filter.genre || a.genres.includes(filter.genre)) &&
           (!filter.year || YEARS[filter.year](a.year)) &&
           (!filter.dub || a.dubs.includes(filter.dub)),
       )

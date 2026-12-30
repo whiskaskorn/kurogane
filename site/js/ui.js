@@ -1,6 +1,5 @@
 // Общие кирпичики интерфейса
 import { byId, dubById, ready } from './data.js';
-import { media } from './media.js';
 import { t, lang } from './i18n.js';
 import { list, rating, voice, STATUS } from './store.js';
 
@@ -8,8 +7,8 @@ export const $ = (id) => document.getElementById(id);
 export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 export const icon = (n) => `<svg aria-hidden="true"><use href="#i-${n}"/></svg>`;
 export const nm = (a) => a.name[lang];
-export const score = (id) => (media[id]?.score ? (media[id].score / 10).toFixed(1) : null);
-export const color = (id) => media[id]?.color || '#e2dcce';
+export const score = (id) => (byId(id)?.score ? (byId(id).score / 10).toFixed(1) : null);
+export const color = (id) => byId(id)?.color || '#e2dcce';
 export const link = (id, ep) => `#anime-${id}${ep ? '-' + ep : ''}`;
 // Гравюра лежит снизу, цвет поверх. size: '' постер, '-b' баннер, '-t' миниатюра.
 // share от 0 до 1 красит только эту долю картинки
@@ -88,5 +87,5 @@ export function chooseScore(id, done) {
   };
 }
 sheet.addEventListener('close', () => (sheet.onclick = null));
-// Просьба включить видео сразу после перехода (из кнопки «Смотреть»)
-export const ask = { play: false };
+// Просьбы к следующей странице: включить видео сразу (кнопка «Смотреть»), куда вернуться после входа
+export const ask = { play: false, back: null };

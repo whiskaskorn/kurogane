@@ -71,7 +71,6 @@ const S = {
   spoiler: ['Це спойлер', 'Это спойлер', 'Contains spoilers'],
   reveal: ['Спойлер. Показати', 'Спойлер. Показать', 'Spoiler. Show it'],
   justNow: ['щойно', 'только что', 'just now'],
-  hAgo: ['год тому', 'ч назад', 'h ago'],
   remove: ['Видалити', 'Удалить', 'Delete'],
   loginToComment: ['Увійдіть, щоб коментувати', 'Войдите, чтобы комментировать', 'Sign in to comment'],
   similar: ['Схоже', 'Похожее', 'More like this'],
@@ -91,7 +90,52 @@ const S = {
     'This is still a mock-up: your password isn’t sent or stored anywhere.',
   ],
   errEmail: ['Перевірте адресу пошти', 'Проверьте адрес почты', 'Check the email address'],
-  errNick: ['Потрібно хоча б 2 символи', 'Нужно хотя бы 2 символа', 'Use at least 2 characters'],
+  errNick: ['Від 2 до 24 символів', 'От 2 до 24 символов', 'Use 2 to 24 characters'],
+  errNickMarks: [
+    'Букви, цифри, пробіл, крапка, дефіс і підкреслення',
+    'Буквы, цифры, пробел, точка, дефис и подчёркивание',
+    'Letters, digits, spaces, dots, hyphens and underscores',
+  ],
+  takenNick: ['Це ім’я вже зайняте', 'Это имя уже занято', 'That name is taken'],
+  takenEmail: [
+    'На цю пошту вже є профіль',
+    'На эту почту уже есть профиль',
+    'There’s already an account with this email',
+  ],
+  errLogin: ['Пошта або пароль не підійшли', 'Почта или пароль не подошли', 'Wrong email or password'],
+  whyIn: [
+    'Список і прогрес будуть на всіх ваших пристроях, а під серіями можна буде писати.',
+    'Список и прогресс будут на всех ваших устройствах, а под сериями можно будет писать.',
+    'Your list and progress follow you to every device, and you can join the comments.',
+  ],
+  moved: ['Ваш список тепер у профілі', 'Ваш список теперь в профиле', 'Your list is now in your account'],
+  // связь с сервером
+  errLoad: ['Сайт не завантажився', 'Сайт не загрузился', 'The site didn’t load'],
+  errNet: [
+    'Немає зв’язку із сервером. Спробуйте ще раз.',
+    'Нет связи с сервером. Попробуйте ещё раз.',
+    'Can’t reach the server. Try again.',
+  ],
+  errMany: [
+    'Забагато спроб. Зачекайте хвилину.',
+    'Слишком много попыток. Подождите минуту.',
+    'Too many attempts. Wait a minute.',
+  ],
+  errOther: [
+    'Щось пішло не так. Спробуйте ще раз.',
+    'Что-то пошло не так. Попробуйте ещё раз.',
+    'Something went wrong. Try again.',
+  ],
+  notSaved: [
+    'Не вдалося зберегти. Спробуємо ще раз, коли з’явиться зв’язок.',
+    'Не удалось сохранить. Попробуем ещё раз, когда появится связь.',
+    'Couldn’t save that. We’ll try again once you’re back online.',
+  ],
+  signedOut: [
+    'Ви вийшли з профілю. Увійдіть ще раз.',
+    'Вы вышли из профиля. Войдите ещё раз.',
+    'You’ve been signed out. Sign in again.',
+  ],
   logout: ['Вийти', 'Выйти', 'Sign out'],
   emptyList: [
     'Тут поки порожньо. Додайте щось із каталогу.',
@@ -105,6 +149,11 @@ const S = {
     'Навчальний проєкт. Дані й постери: AniList. Озвучки, розклад і коментарі вигадані.',
     'Учебный проект. Данные и постеры: AniList. Озвучки, расписание и комментарии вымышлены.',
     'A learning project. Data and posters: AniList. The dubs, schedule and comments are invented.',
+  ],
+  footServer: [
+    'Навчальний проєкт. Дані й постери: AniList. Озвучки й розклад вигадані.',
+    'Учебный проект. Данные и постеры: AniList. Озвучки и расписание вымышлены.',
+    'A learning project. Data and posters: AniList. The dubs and schedule are invented.',
   ],
   // страница аниме и плеер
   of: ['з', 'из', 'of'],
@@ -150,6 +199,23 @@ const S = {
     'Об этой серии ещё никто не написал.',
     'Nobody has written about this episode yet.',
   ],
+  noTalk: [
+    'Тут ще ніхто не написав. Почніть розмову.',
+    'Здесь ещё никто не написал. Начните разговор.',
+    'Nobody has written here yet. Start the conversation.',
+  ],
+  more: ['Показати ще', 'Показать ещё', 'Show more'],
+  removeQ: ['Видалити коментар?', 'Удалить комментарий?', 'Delete this comment?'],
+  loginToLike: [
+    'Увійдіть, щоб відзначати коментарі',
+    'Войдите, чтобы отмечать комментарии',
+    'Sign in to like comments',
+  ],
+  tooFast: [
+    'Забагато коментарів поспіль. Зачекайте хвилину.',
+    'Слишком много комментариев подряд. Подождите минуту.',
+    'Too many comments in a row. Wait a minute.',
+  ],
   like: ['Подобається', 'Нравится', 'Like'],
   cHint: [
     'Напишіть час, наприклад 0:20, і він стане посиланням на момент.',
@@ -184,6 +250,25 @@ const S = {
     'Sign in to comment. Your list and progress work without an account.',
   ],
   myWords: ['Ваші коментарі', 'Ваши комментарии', 'Your comments'],
+  noWords: ['Ви ще нічого не написали.', 'Вы пока ничего не написали.', 'You haven’t written anything yet.'],
+  passNew: ['Змінити пароль', 'Сменить пароль', 'Change password'],
+  passNow: ['Поточний пароль', 'Текущий пароль', 'Current password'],
+  passNext: ['Новий пароль', 'Новый пароль', 'New password'],
+  passDone: [
+    'Пароль змінено. На інших пристроях треба увійти знову.',
+    'Пароль сменён. На других устройствах нужно войти заново.',
+    'Password changed. Other devices will need to sign in again.',
+  ],
+  errPass: ['Пароль не підійшов', 'Пароль не подошёл', 'Wrong password'],
+  save: ['Зберегти', 'Сохранить', 'Save'],
+  drop: ['Видалити профіль', 'Удалить профиль', 'Delete account'],
+  dropP: [
+    'Список, оцінки, прогрес і коментарі зникнуть назавжди.',
+    'Список, оценки, прогресс и комментарии исчезнут навсегда.',
+    'Your list, scores, progress and comments will be gone for good.',
+  ],
+  dropDo: ['Видалити назавжди', 'Удалить навсегда', 'Delete for good'],
+  dropDone: ['Профіль видалено', 'Профиль удалён', 'Account deleted'],
   // жанры AniList
   Action: ['бойовик', 'экшен', 'action'],
   Adventure: ['пригоди', 'приключения', 'adventure'],
@@ -246,6 +331,17 @@ export const dayName = (i) => {
   );
   return s[0].toUpperCase() + s.slice(1);
 };
+// «5 мин. назад», через двое суток дата
+export function ago(at) {
+  const d = new Date(at),
+    m = Math.round((Date.now() - d) / 6e4),
+    f = new Intl.RelativeTimeFormat(lang, { style: 'short' });
+  if (m < 1) return t('justNow');
+  if (m < 60) return f.format(-m, 'minute');
+  if (m < 48 * 60) return f.format(-Math.floor(m / 60), 'hour');
+  const year = d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric';
+  return new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'long', year }).format(d);
+}
 export const epCount = (n) =>
   plural(n, ['серія', 'серії', 'серій'], ['серия', 'серии', 'серий'], ['episode', 'episodes']);
 export const titleCount = (n) =>

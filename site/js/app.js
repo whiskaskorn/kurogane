@@ -1,7 +1,13 @@
 // Оболочка сайта и маршруты вида #catalog, #anime-berserk-12
-import { titles, byId, featured } from './data.js';
+import { server } from './server.js';
+import { titles, byId, featured, loadCatalog } from './data.js';
 import { t, lang, LANGS, setLang, epCount, apply } from './i18n.js';
-import { $, icon, plate, nm, score, link, closeSheet, ask } from './ui.js';
+import { $, icon, plate, nm, score, link, closeSheet, toast, ask } from './ui.js';
+import { on } from './api.js';
+import { user } from './store.js';
+import { flushNow } from './sync.js';
+import * as account from './account.js';
+import { failure } from './form.js';
 import { defs } from './crest.js';
 import * as home from './home.js';
 import * as catalog from './catalog.js';
@@ -13,7 +19,9 @@ import * as anime from './anime.js';
 const pages = { home, catalog, schedule, mylist: list, profile, login: profile };
 const view = $('view');
 $('defs').innerHTML = defs;
+if (server) $('foot').dataset.t = 'footServer';
 let leave,
+  loaded = false,
   now = null,
   clicked = true;
 const scrolls = {};
@@ -45,6 +53,14 @@ function route(fresh = true) {
   document.title =
     (m && byId(m[1]) ? nm(byId(m[1])) : name === 'home' ? '' : t(name)) + (name === 'home' ? '' : ' · ') + 'Kurogane';
 }
+// Рисует ту же страницу заново на том же месте. Видео, если шло, продолжится
+function redraw() {
+  const v = view.querySelector('video'),
+    y = scrollY;
+  ask.play = !!v && !v.paused;
+  route(false);
+  scrollTo({ top: y, behavior: 'instant' });
+}
 addEventListener(
   'scroll',
   () => {
@@ -53,6 +69,7 @@ addEventListener(
   { passive: true },
 );
 addEventListener('hashchange', () => {
+  if (!loaded) return;
   const back = !clicked;
   clicked = false;
   now = null;
@@ -108,12 +125,9 @@ document.addEventListener(
     if (!b) return;
     if (b.id === 'openSearch') openSearch();
     else if (b.dataset.lang) {
-      const v = view.querySelector('video');
-      ask.play = !!v && !v.paused;
       setLang(b.dataset.lang);
-      const y = scrollY;
-      route(false);
-      scrollTo({ top: y, behavior: 'instant' });
+      if (loaded) redraw();
+      else start();
     } else if (b.matches('a[href^="#"]')) {
       clicked = true;
       if (b.getAttribute('href') === (location.hash || '#home')) {
@@ -125,6 +139,37 @@ document.addEventListener(
   },
   true,
 );
-route();
-now = location.hash;
-clicked = false;
+
+/* ---------- связь с сервером ---------- */
+on.notSaved = () => toast(t('notSaved'));
+on.signedOut = () => {
+  if (!user.get()) return;
+  account.close();
+  redraw();
+  toast(t('signedOut'));
+};
+// Вернулись к вкладке: вдруг за это время смотрели с другого устройства
+async function wake() {
+  const who = user.get()?.name,
+    changed = loaded && (await account.refresh().catch(() => false));
+  // страницу с плеером не трогаем, пока зритель тот же
+  if (changed && (document.body.dataset.page !== 'anime' || who !== user.get()?.name)) redraw();
+}
+document.addEventListener('visibilitychange', () => (document.hidden ? flushNow() : wake()));
+addEventListener('pageshow', (e) => e.persisted && wake());
+
+async function start() {
+  shell(location.hash.slice(1) || 'home');
+  try {
+    await Promise.all([loadCatalog(), account.start()]);
+  } catch (e) {
+    view.innerHTML = `<section class="page lost"><h1>${t('errLoad')}</h1><p class="lead">${failure(e)}</p><button class="btn" id="again">${t('retry')}</button></section>`;
+    $('again').onclick = start;
+    return;
+  }
+  loaded = true;
+  route();
+  now = location.hash;
+  clicked = false;
+}
+start();

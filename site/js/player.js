@@ -25,7 +25,7 @@ const fetchWhole = () =>
       throw e;
     }));
 
-// on: { time(доля), end(), next(), prev(), dub() }
+// on: { time(доля, остановились ли), end(), next(), prev(), dub() }
 export function createPlayer(root, on) {
   const stop = new AbortController(),
     sig = { signal: stop.signal };
@@ -264,13 +264,14 @@ export function createPlayer(root, on) {
     sig,
   );
   let saved = 0;
+  const tell = (stopped) => v.duration && on.time(Math.min(1, v.currentTime / v.duration), stopped);
   v.addEventListener(
     'timeupdate',
     () => {
       paint();
       if (Math.abs(v.currentTime - saved) > 2) {
         saved = v.currentTime;
-        on.time(v.currentTime / v.duration);
+        tell(false);
       }
     },
     sig,
@@ -282,7 +283,7 @@ export function createPlayer(root, on) {
       () => {
         state();
         wake();
-        if (e === 'pause' && v.duration && !v.ended) on.time(v.currentTime / v.duration);
+        if (e === 'pause' && !v.ended) tell(true);
       },
       sig,
     );
@@ -398,7 +399,7 @@ export function createPlayer(root, on) {
     length: () => v.duration || 0,
     destroy() {
       live = false;
-      if (v.duration && v.currentTime > 1 && !v.ended) on.time(v.currentTime / v.duration);
+      if (v.currentTime > 1 && !v.ended) tell(true);
       clear();
       clearTimeout(hideT);
       clearTimeout(tapT);
