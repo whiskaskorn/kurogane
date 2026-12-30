@@ -56,6 +56,7 @@ builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
     options.AddPolicy("auth", http => PerMinute(http.Connection.RemoteIpAddress?.ToString(), "Limits:AuthPerMinute"));
+    options.AddPolicy("comments", http => PerMinute(http.User.IdOrNull()?.ToString(), "Limits:CommentsPerMinute"));
 });
 RateLimitPartition<string> PerMinute(string? who, string setting) =>
     RateLimitPartition.GetFixedWindowLimiter(

@@ -23,6 +23,11 @@ public class User : IdentityUser<int>
 
 public static class SignedInUser
 {
-    /// <summary>Номер того, кто прислал запрос. Лежит в cookie, в базу за ним ходить не нужно.</summary>
-    public static int Id(this ClaimsPrincipal user) => int.Parse(user.FindFirstValue(ClaimTypes.NameIdentifier)!);
+    /// <summary>Номер того, кто прислал запрос. Лежит в cookie, в базу за ним ходить не нужно. У гостя пусто.</summary>
+    public static int? IdOrNull(this ClaimsPrincipal user) =>
+        int.TryParse(user.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : null;
+
+    /// <summary>То же для методов, куда гостя не пускает [Authorize].</summary>
+    public static int Id(this ClaimsPrincipal user) =>
+        user.IdOrNull() ?? throw new InvalidOperationException("Метод доступен гостям: добавьте [Authorize].");
 }
