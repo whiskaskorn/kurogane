@@ -30,6 +30,8 @@ COPY --from=posters /src/site wwwroot
 RUN mkdir /data && chown $APP_UID /data
 USER $APP_UID
 ENV ConnectionStrings__Default="Data Source=/data/kurogane.db" \
-    ASPNETCORE_FORWARDEDHEADERS_ENABLED=true
+    ASPNETCORE_FORWARDEDHEADERS_ENABLED=true \
+    PORT=8080
 EXPOSE 8080
-ENTRYPOINT ["dotnet", "Kurogane.dll"]
+# Хостинги сами решают, на каком порту ждать сайт, и передают его в PORT
+ENTRYPOINT ["sh", "-c", "ASPNETCORE_HTTP_PORTS=$PORT exec dotnet Kurogane.dll"]

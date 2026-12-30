@@ -119,15 +119,15 @@ jobs:
           cache-to: type=gha,mode=max
       - name: Запуск
         run: |
-          docker run -d --name site --network host \
+          docker run -d --name site --network host -e PORT=10000 \
             -e DATABASE_URL=postgresql://postgres:test@localhost/kurogane \
             -e Limits__AuthPerMinute=10000 -e Limits__CommentsPerMinute=10000 kurogane
-          curl -sf --retry 30 --retry-delay 1 --retry-all-errors http://localhost:8080/health
+          curl -sf --retry 30 --retry-delay 1 --retry-all-errors http://localhost:10000/health
       - name: Проверка в браузере
         run: |
           npm install --no-save playwright
           npx playwright install --with-deps chromium
-          PORT=8080 node tests/server.cjs
+          PORT=10000 node tests/server.cjs
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
