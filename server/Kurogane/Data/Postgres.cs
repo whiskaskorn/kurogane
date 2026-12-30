@@ -1,4 +1,5 @@
 using System.Data.Common;
+using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Npgsql;
@@ -16,19 +17,17 @@ public class PostgresDb(DbContextOptions<PostgresDb> options) : Db(options);
 
 public static class Postgres
 {
-    /// <summary>Похожа ли строка подключения на PostgreSQL. У SQLite в ней путь к файлу.</summary>
-    public static bool IsPostgres(string connection) =>
-        connection.StartsWith("postgres", StringComparison.OrdinalIgnoreCase)
-        || connection.Contains("Host=", StringComparison.OrdinalIgnoreCase);
-
-    public static DbContextOptionsBuilder UsePostgres(this DbContextOptionsBuilder options, string connection) =>
-        options.UseNpgsql(ConnectionString(connection)).AddInterceptors(new OneWriterAtATime());
+    public static DbContextOptionsBuilder UsePostgres(this DbContextOptionsBuilder options, string address) =>
+        options.UseNpgsql(ConnectionString(address)).AddInterceptors(new OneWriterAtATime());
 
     static string ConnectionString(string address)
     {
-        var result = address.Contains("://") ? FromUri(new Uri(address)) : new NpgsqlConnectionStringBuilder(address);
+        // Хостинги часто предлагают скопировать адрес вместе с командой: psql 'postgresql://…'
+        var uri = Regex.Match(address, @"postgres(ql)?://[^\s']+");
+        var result = uri.Success ? FromUri(new Uri(uri.Value)) : new NpgsqlConnectionStringBuilder(address);
         // Хостинг усыпляет базу, когда к ней не обращаются. Закрываем простаивающие соединения раньше, чем это сделает он
         result.ConnectionIdleLifetime = 60;
+        result.GssEncryptionMode = GssEncryptionMode.Disable; // Kerberos: в образе его нет, искать незачем
         return result.ConnectionString;
     }
 

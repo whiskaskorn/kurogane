@@ -1,0 +1,11 @@
+*
+!art/engrave.py
+!art/engrave_photo.py
+!tools/fetch-media.mjs
+!tools/make-media.py
+!site
+site/img/a
+!server/Kurogane
+**/bin
+**/obj
+**/*.db*

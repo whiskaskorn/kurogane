@@ -8,8 +8,11 @@ public class Site : WebApplicationFactory<Program>
 {
     public const string Password = "черный меч 1997";
 
-    /// <summary>Строка подключения. Чтобы проверить перезапуск сервера, второй Site можно открыть на той же базе.</summary>
-    public string Database { get; init; } = NewDatabase();
+    // Обычно база лежит в файле. Если задана переменная TEST_POSTGRES, те же тесты идут на PostgreSQL
+    public static readonly string? Postgres = Environment.GetEnvironmentVariable("TEST_POSTGRES");
+
+    /// <summary>База. Чтобы проверить перезапуск сервера, второй Site можно открыть на той же.</summary>
+    public string Database { get; init; } = $"kurogane-{Guid.NewGuid():N}";
 
     /// <summary>Настройки сервера поверх appsettings.json.</summary>
     public Dictionary<string, string> Settings { get; } = new()
@@ -22,7 +25,8 @@ public class Site : WebApplicationFactory<Program>
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
-        builder.UseSetting("ConnectionStrings:Default", Database);
+        builder.UseSetting("ConnectionStrings:Default", $"Data Source={Path.Combine(Path.GetTempPath(), Database)}.db");
+        if (Postgres != null) builder.UseSetting("DATABASE_URL", $"{Postgres};Database={Database}");
         foreach (var (key, value) in Settings) builder.UseSetting(key, value);
     }
 
@@ -36,15 +40,6 @@ public class Site : WebApplicationFactory<Program>
         var response = await client.PostAsJsonAsync("/api/auth/register", new { name, email = Email(name), password = Password });
         response.EnsureSuccessStatusCode();
         return client;
-    }
-
-    // Обычно база лежит в файле. Если задана переменная TEST_POSTGRES, те же тесты идут на PostgreSQL
-    static string NewDatabase()
-    {
-        var name = $"kurogane-{Guid.NewGuid():N}";
-        return Environment.GetEnvironmentVariable("TEST_POSTGRES") is { } server
-            ? $"{server};Database={name}"
-            : $"Data Source={Path.Combine(Path.GetTempPath(), name + ".db")}";
     }
 
     /// <summary>Почта, с которой SignedUp регистрирует зрителя.</summary>

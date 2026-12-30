@@ -19,12 +19,11 @@ var builder = WebApplication.CreateBuilder(
 var config = builder.Configuration;
 
 // ---------- База ----------
-// Файл SQLite или PostgreSQL, смотря что написано в строке подключения. Остальной код разницы не видит
-var connection = config.GetConnectionString("Default")!;
-if (Postgres.IsPostgres(connection))
-    builder.Services.AddDbContext<Db, PostgresDb>(options => options.UsePostgres(connection));
+// Обычно это файл SQLite. Хостинги дают PostgreSQL и кладут его адрес в DATABASE_URL. Остальной код разницы не видит
+if (config["DATABASE_URL"] is { Length: > 0 } address)
+    builder.Services.AddDbContext<Db, PostgresDb>(options => options.UsePostgres(address));
 else
-    builder.Services.AddDbContext<Db>(options => options.UseSqlite(connection));
+    builder.Services.AddDbContext<Db>(options => options.UseSqlite(config.GetConnectionString("Default")));
 builder.Services.AddScoped<CatalogSeeder>();
 
 // ---------- Вход ----------
@@ -64,6 +63,7 @@ builder.Services.AddAuthorization();
 builder.Services.AddDataProtection().SetApplicationName("Kurogane").PersistKeysToDbContext<Db>();
 
 // ---------- Ограничения ----------
+builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = 256 * 1024); // больше сайту не нужно
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -90,6 +90,7 @@ builder
     });
 
 builder.Services.AddResponseCompression(options => options.EnableForHttps = true);
+builder.Services.AddHealthChecks();
 
 var app = builder.Build();
 
@@ -102,6 +103,8 @@ await using (var scope = app.Services.CreateAsyncScope())
 
 // ---------- Путь запроса ----------
 // Запрос проходит эти шаги сверху вниз. Файлы сайта отдаются раньше, чем проверяется вход: он им не нужен.
+if (!app.Environment.IsDevelopment())
+    app.UseHsts(); // браузер запомнит, что сюда ходят только по https
 app.UseResponseCompression();
 app.Use(
     (http, next) =>
@@ -132,4 +135,5 @@ app.UseRateLimiter();
 app.MapControllers();
 // Без сервера сайт читает файл js/server.js, где написано false. Так он узнаёт, куда обращаться за данными
 app.MapGet("/js/server.js", () => Results.Text("export const server = true;\n", "text/javascript"));
+app.MapHealthChecks("/health"); // сюда заглядывает хостинг, чтобы узнать, запустился ли сервер
 app.Run();

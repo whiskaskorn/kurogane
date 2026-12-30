@@ -1,0 +1,153 @@
+# Каждая отправка кода: сначала проверки, потом версия без сервера уходит на GitHub Pages.
+# Полную версию собирает хостинг по Dockerfile, когда увидит, что проверки прошли (см. render.yaml).
+name: Сайт
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  server:
+    name: Тесты сервера
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: test
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 2s --health-retries 30
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - name: База в файле SQLite
+        run: dotnet test
+      - name: База PostgreSQL
+        run: dotnet test --no-build
+        env:
+          TEST_POSTGRES: Host=localhost;Username=postgres;Password=test
+
+  client:
+    name: Сайт без сервера
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      pages: ${{ steps.pages.outputs.on }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - uses: actions/cache@v6
+        id: posters
+        with:
+          path: site/img/a
+          key: posters-${{ hashFiles('site/data/catalog.json', 'tools/*-media.*', 'art/engrave*.py') }}
+      - name: Постеры и гравюры из AniList
+        if: steps.posters.outputs.cache-hit != 'true'
+        run: |
+          pip install numpy pillow
+          node tools/fetch-media.mjs
+          python3 tools/make-media.py
+          rm site/img/a/*.src site/img/a/*.bsrc
+      - name: Проверка в браузере
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          node tests/flow.cjs
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: без сервера
+          path: test-results
+      # Pages включает владелец репозитория. Пока выключено, выкладку пропускаем, а не падаем
+      - name: Включён ли GitHub Pages
+        id: pages
+        if: github.ref == 'refs/heads/main'
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/pages" --silent; then
+            echo "on=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Версия без сервера не выложена. Включить: Settings → Pages → Source → GitHub Actions"
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-pages-artifact@v5
+        if: steps.pages.outputs.on
+        with:
+          path: site
+
+  # Тот же образ и та же база, что будут на хостинге
+  image:
+    name: Сайт с сервером
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: test
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 2s --health-retries 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          load: true
+          tags: kurogane
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Запуск
+        run: |
+          docker run -d --name site --network host \
+            -e DATABASE_URL=postgresql://postgres:test@localhost/kurogane \
+            -e Limits__AuthPerMinute=10000 -e Limits__CommentsPerMinute=10000 kurogane
+          curl -sf --retry 30 --retry-delay 1 --retry-all-errors http://localhost:8080/health
+      - name: Проверка в браузере
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          PORT=8080 node tests/server.cjs
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: с сервером
+          path: test-results
+      - name: Журнал сервера
+        if: always()
+        run: docker logs site
+
+  pages:
+    name: Выкладка на GitHub Pages
+    needs: [server, client, image]
+    if: needs.client.outputs.pages
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5

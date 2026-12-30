@@ -26,6 +26,7 @@ public class CatalogTests(Site site) : IClassFixture<Site>
 
         catalog["titles"]![0]!["eps"] = 99;
         catalog["titles"]![0]!["dubs"] = new JsonArray("orig");
+        catalog["schedule"]![0]![0]!["ep"] = 21;
         await File.WriteAllTextAsync(file, catalog.ToJsonString());
 
         await using var after = new Site { Database = before.Database, Settings = { ["Catalog:File"] = file } };
@@ -34,6 +35,7 @@ public class CatalogTests(Site site) : IClassFixture<Site>
         Assert.Equal(titles, updated["titles"]!.AsArray().Count);
         Assert.Equal(99, (int)updated["titles"]![0]!["eps"]!);
         Assert.Equal("[\"orig\"]", updated["titles"]![0]!["dubs"]!.ToJsonString());
+        Assert.Equal(catalog["schedule"]!.ToJsonString(), updated["schedule"]!.ToJsonString());
     }
 
     [Fact]

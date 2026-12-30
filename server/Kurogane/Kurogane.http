@@ -1,0 +1,45 @@
+# Запросы к серверу, чтобы потрогать его без сайта. Открываются прямо в Visual Studio, Rider и VS Code
+# (расширение REST Client). Выполняйте сверху вниз: вход запоминается в cookie.
+@site = http://localhost:5264
+
+### Каталог, озвучки и расписание
+GET {{site}}/api/catalog
+
+### Регистрация. Сразу после неё вход уже выполнен
+POST {{site}}/api/auth/register
+Content-Type: application/json
+
+{ "name": "Гатс", "email": "guts@example.com", "password": "черный меч 1997" }
+
+### Вход
+POST {{site}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "guts@example.com", "password": "черный меч 1997" }
+
+### Кто я и что смотрю
+GET {{site}}/api/me
+
+### Остановился на 95-й секунде третьей серии. Тайтл сам попадёт на полку «Смотрю»
+PUT {{site}}/api/library/berserk/progress
+Content-Type: application/json
+
+{ "episode": 3, "position": 95 }
+
+### Оценка
+PUT {{site}}/api/library/berserk/rating
+Content-Type: application/json
+
+{ "rating": 10 }
+
+### Комментарий к серии
+POST {{site}}/api/titles/berserk/comments
+Content-Type: application/json
+
+{ "episode": 3, "text": "Ради таких серий и смотрю", "spoiler": false }
+
+### Комментарии к серии
+GET {{site}}/api/titles/berserk/comments?episode=3
+
+### Выход
+POST {{site}}/api/auth/logout

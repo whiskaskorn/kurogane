@@ -16,8 +16,23 @@ public class DatabaseTests(Site site) : IClassFixture<Site>
         Assert.NotEmpty(await db.Database.GetAppliedMigrationsAsync());
         Assert.False(
             db.Database.HasPendingModelChanges(),
-"Классы изменились, а миграции нет. Команды для обеих баз записаны в README"
+            "Классы изменились, а миграции нет. Команды для обеих баз записаны в README"
         );
+    }
+
+    [Fact]
+    public async Task Without_a_postgres_address_the_database_is_a_file()
+    {
+        await using var home = new Site { Settings = { ["DATABASE_URL"] = "" } };
+
+        Assert.EndsWith("Sqlite", Provider(home));
+        if (Site.Postgres != null) Assert.EndsWith("PostgreSQL", Provider(site));
+
+        static string? Provider(Site site)
+        {
+            using var scope = site.Services.CreateScope();
+            return scope.ServiceProvider.GetRequiredService<Db>().Database.ProviderName;
+        }
     }
 
     [Theory]
@@ -26,6 +41,7 @@ public class DatabaseTests(Site site) : IClassFixture<Site>
         "Host=db.example.com;Database=anime;Username=neo;Password=p@ss;SSL Mode=Require"
     )]
     [InlineData("postgres://neo:1@localhost:5433/anime", "Host=localhost;Port=5433;Database=anime;Username=neo;Password=1")]
+    [InlineData("psql 'postgresql://neo:1@localhost/anime' ", "Host=localhost;Database=anime;Username=neo;Password=1")]
     [InlineData("Host=localhost;Database=anime", "Host=localhost;Database=anime")]
     public void Postgres_address_is_understood_the_way_hostings_write_it(string address, string expected)
     {

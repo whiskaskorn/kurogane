@@ -1,0 +1,15 @@
+# Хостинг Render, бесплатный тариф. Порядок действий описан в README, раздел «Выложить в интернет».
+# Render собирает образ по Dockerfile, даёт адрес с https и обновляет сайт после каждой удачной проверки на GitHub.
+services:
+  - type: web
+    name: kurogane
+    runtime: docker
+    plan: free
+    region: frankfurt
+    autoDeployTrigger: checksPass
+    healthCheckPath: /health
+    envVars:
+      - key: ASPNETCORE_HTTP_PORTS
+        value: 10000 # этого порта Render ждёт от сервера
+      - key: DATABASE_URL
+        sync: false # адрес базы Render спросит сам и сохранит у себя, в репозиторий он не попадает

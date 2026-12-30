@@ -73,4 +73,35 @@ public class SiteTests(Site site) : IClassFixture<Site>
     {
         Assert.Equal(HttpStatusCode.NotFound, (await site.Guest().GetAsync(path)).StatusCode);
     }
+
+    [Fact]
+    public async Task Hosting_can_ask_whether_the_server_is_alive()
+    {
+        Assert.Equal(HttpStatusCode.OK, (await site.Guest().GetAsync("/health")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Browser_is_told_to_stay_on_https()
+    {
+        var guest = site.CreateClient(new() { BaseAddress = new("https://anime.example.com") });
+
+        var response = await guest.GetAsync("/");
+
+        Assert.NotEmpty(response.Headers.GetValues("Strict-Transport-Security"));
+    }
+
+    [Fact]
+    public async Task Huge_request_is_refused_before_it_is_read()
+    {
+        // За размером следит Kestrel, поэтому здесь нужен он, а не сервер в памяти
+        await using var real = new Site();
+        real.UseKestrel(0);
+        real.StartServer();
+        var guest = real.CreateClient();
+        guest.DefaultRequestHeaders.ExpectContinue = true; // сначала спросить, примут ли запрос, и только потом слать
+
+        var response = await guest.PostAsJsonAsync("/api/auth/register", new { name = new string('a', 1_000_000) });
+
+        Assert.Equal(HttpStatusCode.RequestEntityTooLarge, response.StatusCode);
+    }
 }
