@@ -2,9 +2,10 @@
 // Картинки кладёт в site/img/a (в git не попадают), остальное дописывает в site/data/catalog.json
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 
-const site = path.resolve(import.meta.dirname, '../site'),
+const site = fileURLToPath(new URL('../site', import.meta.url)),
   file = path.join(site, 'data/catalog.json'),
   dir = path.join(site, 'img/a'),
   catalog = JSON.parse(fs.readFileSync(file, 'utf8'));

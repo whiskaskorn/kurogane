@@ -25,7 +25,7 @@ jobs:
         env:
           POSTGRES_PASSWORD: test
         ports: ['5432:5432']
-        options: --health-cmd pg_isready --health-interval 2s --health-retries 30
+        options: --health-cmd "pg_isready -U postgres" --health-interval 2s --health-retries 30
     defaults:
       run:
         working-directory: server
@@ -106,7 +106,7 @@ jobs:
         env:
           POSTGRES_PASSWORD: test
         ports: ['5432:5432']
-        options: --health-cmd pg_isready --health-interval 2s --health-retries 30
+        options: --health-cmd "pg_isready -U postgres" --health-interval 2s --health-retries 30
     steps:
       - uses: actions/checkout@v7
       - uses: docker/setup-buildx-action@v4
@@ -135,7 +135,7 @@ jobs:
           path: test-results
       - name: Журнал сервера
         if: always()
-        run: docker logs site
+        run: docker logs site || true # образ мог и не собраться
 
   pages:
     name: Выкладка на GitHub Pages

@@ -1,4 +1,5 @@
 using System.Net.Http.Headers;
+using System.Text.RegularExpressions;
 
 namespace Kurogane.Tests;
 
@@ -12,6 +13,20 @@ public class SiteTests(Site site) : IClassFixture<Site>
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("text/html", response.Content.Headers.ContentType?.MediaType);
         Assert.Contains("js/app.js", await response.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
+    public async Task Site_can_be_put_on_the_home_screen_of_a_phone()
+    {
+        var guest = site.Guest();
+        var page = await guest.GetStringAsync("/");
+        var manifest = await guest.GetJson(Link("manifest"));
+
+        string[] icons = [Link("apple-touch-icon"), .. manifest["icons"]!.AsArray().Select(i => (string)i!["src"]!)];
+        foreach (var icon in icons)
+            Assert.Equal("image/png", (await guest.GetAsync(icon)).Content.Headers.ContentType?.MediaType);
+
+        string Link(string rel) => Regex.Match(page, $"<link rel=\"{rel}\" href=\"(.+?)\"").Groups[1].Value;
     }
 
     [Fact]
